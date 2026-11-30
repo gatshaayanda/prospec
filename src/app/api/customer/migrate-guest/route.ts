@@ -17,7 +17,12 @@ export async function POST(request: NextRequest) {
 
     const adminAuth = getProspecAdminAuth();
     const google = await adminAuth.verifyIdToken(body.googleIdToken, true);
-    if (google.firebase?.sign_in_provider !== "google.com" || google.email_verified !== true || !google.email) {
+    // A Google-linked anonymous account can retain "anonymous" as the
+    // token's original sign-in provider. Verify the linked provider against
+    // the authoritative Firebase Auth user record instead.
+    const googleUser = await adminAuth.getUser(google.uid);
+    const hasGoogleProvider = googleUser.providerData.some(provider => provider.providerId === "google.com");
+    if (!hasGoogleProvider || !googleUser.emailVerified || !googleUser.email) {
       return NextResponse.json({ error: "Use a verified Google account to recover your Prospec customer records." }, { status: 403 });
     }
 
