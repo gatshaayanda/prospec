@@ -112,17 +112,14 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
           const guestUid = window.sessionStorage.getItem("prospec-google-guest-uid");
           const signedIn = await signInWithCredential(auth, googleCredential);
-          const accountChanged = Boolean(guestIdToken && guestUid && signedIn.user.uid !== guestUid);
-          if (accountChanged && guestIdToken) {
-            const googleIdToken = await signedIn.user.getIdToken();
-            const response = await fetch("/api/customer/migrate-guest", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ guestIdToken, googleIdToken }),
-            });
-            const result = await response.json().catch(() => ({})) as { error?: string };
-            if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous guest requests could not be moved safely. Contact Prospec before continuing on this device.");
-          }
+          const googleIdToken = await signedIn.user.getIdToken();
+          const response = await fetch("/api/customer/migrate-guest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
+          });
+          const result = await response.json().catch(() => ({})) as { error?: string };
+          if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous customer requests could not be recovered yet. Keep this device session and try again.");
           window.sessionStorage.removeItem("prospec-google-guest-token");
           window.sessionStorage.removeItem("prospec-google-guest-uid");
           if (active) await finishGoogleConnection(signedIn.user, false);
@@ -131,17 +128,14 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         if (credential) {
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
           const guestUid = window.sessionStorage.getItem("prospec-google-guest-uid");
-          const accountChanged = Boolean(guestIdToken && guestUid && credential.user.uid !== guestUid);
-          if (accountChanged && guestIdToken) {
-            const googleIdToken = await credential.user.getIdToken();
-            const response = await fetch("/api/customer/migrate-guest", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ guestIdToken, googleIdToken }),
-            });
-            const result = await response.json().catch(() => ({})) as { error?: string };
-            if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous guest requests could not be moved safely. Contact Prospec before continuing on this device.");
-          }
+          const googleIdToken = await credential.user.getIdToken();
+          const response = await fetch("/api/customer/migrate-guest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
+          });
+          const result = await response.json().catch(() => ({})) as { error?: string };
+          if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous customer requests could not be recovered yet. Keep this device session and try again.");
           window.sessionStorage.removeItem("prospec-google-guest-token");
           window.sessionStorage.removeItem("prospec-google-guest-uid");
           if (active) await finishGoogleConnection(credential.user, false);
@@ -149,21 +143,17 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           const signedInUser = auth.currentUser;
           if (!signedInUser) return;
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
-          if (guestIdToken) {
-            const googleIdToken = await signedInUser.getIdToken();
-            const response = await fetch("/api/customer/migrate-guest", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ guestIdToken, googleIdToken }),
-            });
-            const result = await response.json().catch(() => ({})) as { error?: string };
-            if (!response.ok) throw new Error(result.error || "Your previous customer requests are still being recovered. Keep this device session and try again shortly.");
-            window.sessionStorage.removeItem("prospec-google-guest-token");
-            window.sessionStorage.removeItem("prospec-google-guest-uid");
-            await finishGoogleConnection(signedInUser, false);
-          } else {
-            setGoogleConnected(true);
-          }
+          const googleIdToken = await signedInUser.getIdToken();
+          const response = await fetch("/api/customer/migrate-guest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
+          });
+          const result = await response.json().catch(() => ({})) as { error?: string };
+          if (!response.ok) throw new Error(result.error || "Your previous customer requests are still being recovered. Keep this device session and try again shortly.");
+          window.sessionStorage.removeItem("prospec-google-guest-token");
+          window.sessionStorage.removeItem("prospec-google-guest-uid");
+          await finishGoogleConnection(signedInUser, false);
         }
       } catch (error) {
         if (active) setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your original customer session has been kept; check your connection and try again.");
