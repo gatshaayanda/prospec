@@ -76,22 +76,6 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
   const monogram = businessName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "B";
   const syncStateLabel = (state?: WorkspaceOrder["syncState"]) => state === "pending" ? (online ? "Waiting to sync" : "Saved on this device · waiting to sync") : state === "failed" ? "Sync needs attention" : state === "synced" ? "Synced with Prospec" : "";
 
-  useEffect(() => {
-    let active = true;
-    if (!customerUid) return;
-    void ensureCustomerAuth().then(async user => {
-      if (!active || user.uid !== customerUid) return;
-      setGoogleConnected(user.providerData.some(item => item.providerId === "google.com"));
-      const profileSnapshot = await getDoc(doc(getProspecDb(), "prospecCustomers", customerUid));
-      if (!active || !profileSnapshot.exists()) return;
-      const profile = profileSnapshot.data();
-      if (typeof profile.name === "string" && profile.name) setCustomerName(profile.name);
-      if (typeof profile.email === "string" && profile.email) setEmail(profile.email);
-      if (typeof profile.phone === "string" && profile.phone) setWhatsapp(profile.phone);
-    }).catch(() => { /* the account remains usable while profile data reconnects */ });
-    return () => { active = false; };
-  }, [customerUid, setCustomerName, setEmail, setWhatsapp]);
-
   const finishGoogleConnection = useCallback(async (user: import("firebase/auth").User, accountChanged: boolean) => {
     const profileRef = doc(getProspecDb(), "prospecCustomers", user.uid);
     const existingSnapshot = await getDoc(profileRef);
@@ -141,7 +125,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           }
           window.sessionStorage.removeItem("prospec-google-guest-token");
           window.sessionStorage.removeItem("prospec-google-guest-uid");
-          if (active) await finishGoogleConnection(signedIn.user, accountChanged);
+          if (active) await finishGoogleConnection(signedIn.user, false);
           return;
         }
         if (credential) {
@@ -160,15 +144,15 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           }
           window.sessionStorage.removeItem("prospec-google-guest-token");
           window.sessionStorage.removeItem("prospec-google-guest-uid");
-          if (active) await finishGoogleConnection(credential.user, accountChanged);
+          if (active) await finishGoogleConnection(credential.user, false);
         } else if (auth.currentUser?.providerData.some(item => item.providerId === "google.com") && active) {
           setGoogleConnected(true);
         }
       } catch (error) {
-        window.sessionStorage.removeItem("prospec-google-guest-token");
-        window.sessionStorage.removeItem("prospec-google-guest-uid");
-        if (active) setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Check your connection and try again.");
+        if (active) setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your original customer session has been kept; check your connection and try again.");
       } finally {
+        window.sessionStorage.removeItem("prospec-google-redirect-pending");
+        window.dispatchEvent(new Event("prospec-google-redirect-settled"));
         if (active) setGoogleBusy(false);
       }
     })();
@@ -187,6 +171,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         return;
       }
       if (currentUser.isAnonymous) {
+        window.sessionStorage.setItem("prospec-google-redirect-pending", "1");
         const guestIdToken = await currentUser.getIdToken();
         window.sessionStorage.setItem("prospec-google-guest-token", guestIdToken);
         window.sessionStorage.setItem("prospec-google-guest-uid", currentUser.uid);
