@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Megaphone, PackageSearch, ContactRound, Printer } from "lucide-react";
 import { prospecCatalogue, prospecDivisions } from "@/lib/prospec-catalogue";
 import ServiceGuide from "@/app/ServiceGuide";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
@@ -1630,11 +1631,11 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
           <label className="prospec-store-search"><span aria-hidden="true">⌕</span><input type="search" value={storeSearch} onChange={event=>setStoreSearch(event.target.value)} placeholder="Search products and services" aria-label="Search products and services"/>{storeSearch&&<button type="button" onClick={()=>setStoreSearch("")} aria-label="Clear search">×</button>}</label>
           <div className="prospec-division-filters" role="group" aria-label="Filter catalogue by department">
             <button type="button" aria-pressed={catalogueDivision==="All"} onClick={()=>setCatalogueDivision("All")}>Everything</button>
-            {prospecDivisions.map(item=><button key={item.name} type="button" aria-pressed={catalogueDivision===item.name} onClick={()=>setCatalogueDivision(item.name)}>{item.marker}</button>)}
+            {prospecDivisions.map(item=><button key={item.name} type="button" aria-pressed={catalogueDivision===item.name} onClick={()=>setCatalogueDivision(item.name)}><span className="prospec-division-filter-icon" aria-hidden="true">{item.icon==="megaphone"?<Megaphone size={15}/>:item.icon==="package-search"?<PackageSearch size={15}/>:item.icon==="contact-round"?<ContactRound size={15}/>:<Printer size={15}/>}</span><span>{item.publicLabel}</span></button>)}
           </div>
         </div>
         <div className="sd-storefront-bar prospec-store-status">
-          <div className="sd-storefront-title"><div><span className="sd-kicker">A CLEAR NEXT STEP</span><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage}/></div></div>
+          <div className="sd-storefront-title"><div><span className="sd-kicker">A CLEAR NEXT STEP</span><p className="prospec-next-step-copy">Browse what we offer. Choose what you need. Track your enquiry in My Account.</p><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage}/></div></div>
           <div className="sd-storefront-signals"><span className={"sd-store-availability is-"+(data.availability || "available")}><i aria-hidden="true"/>{data.availability==="limited"?"Limited availability":data.availability==="unavailable"?"Temporarily unavailable":"Taking requests"}</span></div>
         </div>
         <div className={"sd-service-grid sd-store-grid prospec-product-grid "+(visibleServices.length===1?"has-featured-item":visibleServices.length>4?"has-catalogue":"has-small-catalogue")}>
