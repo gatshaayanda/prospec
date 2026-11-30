@@ -16,6 +16,7 @@ export type AccountMessage = { id: string; from: "customer" | "studio"; text: st
 export type WorkspaceOrder = { id: string; syncState?: "pending" | "synced" | "failed"; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; regularPrice?: number; specialPrice?: number; specialId?: string; specialSavings?: number; specialPercent?: number; custom?: boolean }[]; quoteRequired?: boolean; whatsapp?: string; notificationOptIn?: boolean; price: number; quotedPrice?: number; originalPrice?: number; discountAmount?: number; discountCode?: string; receiptNo?: string; paidAmount?: number; paidAt?: string; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; dueDate: string; customerName: string; email: string; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[] };
 
 type DiscountClaim = { id: string; email: string; code: string; amount: number; lapTime: number; createdAt: string; status: "Available" | "Redeemed" };
+type AccountSpecial = { id: string; serviceId: string; serviceName: string; division: string; regularPrice: number; specialPrice: number; startAt?: string; endAt?: string; status: "Draft" | "Scheduled" | "Published" | "Paused" | "Archived" };
 type Props = {
   businessName: string;
   currency: string;
@@ -37,6 +38,7 @@ type Props = {
   syncStatus: "connecting" | "synced" | "offline" | "error";
   announcement: string;
   announcementActive: boolean;
+  specials: AccountSpecial[];
   onBrowse: () => void;
   onUpdateOrder: (orderId: string, update: (order: WorkspaceOrder) => WorkspaceOrder, notice: string) => void;
   onRetryOrder: (order: WorkspaceOrder) => void;
@@ -50,7 +52,7 @@ type Props = {
 
 const prettyDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return value; } };
 
-export default function AccountWorkspace({ businessName, currency, customerUid, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, onRetryOrder, customerName, setCustomerName, email, whatsapp, setWhatsapp, setEmail, online, syncStatus, announcement, announcementActive, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
+export default function AccountWorkspace({ businessName, currency, customerUid, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, onRetryOrder, customerName, setCustomerName, email, whatsapp, setWhatsapp, setEmail, online, syncStatus, announcement, announcementActive, specials, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [uploadingOrder, setUploadingOrder] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -276,7 +278,25 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
 
 {matchingRewards.length > 0 && <details className="sd-account-collapsible" id="care-rewards" open={rewardsOpen} onToggle={event => setRewardsOpen(event.currentTarget.open)}><summary><span>Rewards</span><b>{matchingRewards.length ? `${matchingRewards.length} available` : "View details"}</b></summary><div><p>Rewards earned in the Store are linked to this email.</p>{matchingRewards.map(claim => <article key={claim.id}><strong>{claim.code}</strong><b>{money(claim.amount)} off</b><span>{claim.status}</span></article>)}{matchingRewards.length === 0 && <p className="sd-account-notification-empty">Rewards earned in the Store will appear here when linked to your email address.</p>}</div></details>}
 
-    {announcementActive && announcement.trim() && <aside className="sd-account-announcement"><span className="sd-kicker">FROM {businessName.toUpperCase()}</span><h3>Business update</h3><p>{announcement}</p></aside>}
+    {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-prospec" aria-label="Updates and current specials">
+      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What's happening</h2></div></div>
+      {announcementActive && announcement.trim() && <details className="sd-account-collapsible sd-account-business-update">
+        <summary><span>Business updates</span><b>1 update</b></summary>
+        <div><span className="sd-kicker">{businessName.toUpperCase()}</span><h3>Business update</h3><p>{announcement.trim()}</p></div>
+      </details>}
+      {specials.length > 0 && <details className="sd-account-collapsible sd-account-specials">
+        <summary><span>Current specials</span><b>{specials.length} {specials.length === 1 ? "offer" : "offers"}</b></summary>
+        <div className="sd-account-special-list">
+          {specials.map(special => <article key={special.id}>
+            <div><strong>{special.serviceName}</strong><small>{special.division}</small></div>
+            <div className="sd-account-special-pricing"><del>{money(special.regularPrice)}</del><strong>{money(special.specialPrice)}</strong><small>Save {money(Math.max(0, special.regularPrice - special.specialPrice))}</small></div>
+            {special.endAt && <p>Offer ends {new Date(special.endAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>}
+          </article>)}
+          <button type="button" className="sd-account-secondary-action" onClick={onBrowse}>Browse specials in Store →</button>
+          <p className="sd-account-special-note">Special prices apply to new requests while the offer is active. Your existing requests keep the price captured when you submitted them.</p>
+        </div>
+      </details>}
+    </section>}
     {uploadNotice && <p className="sd-account-feedback" role="status">{uploadNotice}</p>}
 
     {googleConnected && normalizedEmail && <p className="sd-account-verified-email">Google account · {email}</p>}
