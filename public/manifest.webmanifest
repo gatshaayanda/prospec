@@ -17,12 +17,6 @@
   "theme_color": "#00B9C7",
   "icons": [
     {
-      "src": "/prospec-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
       "src": "/prospec-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
@@ -32,6 +26,12 @@
       "src": "/prospec-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/prospec-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]

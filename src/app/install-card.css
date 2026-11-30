@@ -78,3 +78,10 @@
   animation:none!important;
 }
 .sd-care-empty-action .sd-care-action-arrow::after{content:none!important;display:none!important}
+
+
+/* Use the approved Prospec Group artwork in both existing install-brand marks. */
+.i13-install-mark{padding:0;background:transparent;box-shadow:none;overflow:hidden}
+.i13-install-mark-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.plugInstallMark{display:grid;place-items:center;overflow:hidden;padding:0}
+.plugInstallMarkImage{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}

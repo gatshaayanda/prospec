@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "npm run verify:identity && npm run verify:offline && npm run verify:typography && npm run verify:availability && next build",
+    "dev": "node scripts/generate-pwa-icons.mjs && next dev",
+    "build": "node scripts/generate-pwa-icons.mjs && npm run verify:identity && npm run verify:offline && npm run verify:typography && npm run verify:availability && next build",
     "start": "next start",
     "lint": "eslint .",
     "verify:identity": "node scripts/verify-identity.mjs",
@@ -24,7 +24,8 @@
     "server-only": "^0.0.1",
     "@uploadthing/react": "^7.3.2",
     "uploadthing": "^7.7.3",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "sharp": "^0.35.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
