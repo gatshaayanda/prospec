@@ -160,3 +160,82 @@ This is the active next implementation scope. Read this section before continuin
 - [ ] Customer enquiry is visible to owner in the correct division context and customer sees owner updates.
 - [ ] Customer ownership, owner session, UploadThing authorization, offline behaviour, PWA installation and chatbot protections remain intact.
 - [ ] Lint/build/verification and real mobile/desktop functional/visual QA are recorded separately.
+
+
+## Pricing specials and promotional discounts — approved implementation brief
+
+This is the next planned Store & offers capability. It is a public catalogue promotion workflow inspired by the proven Storefront Studio in `gatshaayanda/the-plug`, adapted to Prospec's four divisions and enquiry-based customer journey. It is not permission to copy The Plug's sneaker-specific presentation or to turn Prospec into an ecommerce checkout.
+
+### Keep the three discount concepts separate
+- **Pricing specials** are owner-published, time-bounded promotions attached to individual catalogue offerings. They change the displayed promotional price while active.
+- **Customer discount claims / reward codes** are the existing claim-and-redemption mechanism represented by the current reward/discount fields and `discountClaims`. Preserve its current behaviour; do not repurpose it as the specials engine.
+- **Enquiry quotes and payment history** are the negotiated/recorded values on an enquiry or receipt. Preserve historical quote, discount, payment and receipt snapshots; a later catalogue promotion must never rewrite them.
+
+### Existing foundation to extend
+- The current catalogue `Service` record has a stable `id`, division/industry association and ordinary `price`; it does not yet have a dedicated promotional-price publishing lifecycle.
+- Owner Store & offers state is persisted to `prospecPublic/storefront` through the authenticated `/api/admin/workspace` route. Public Store reads the shared document. Extend this existing persistence path and readback verification; do not introduce another database or public write path.
+- Owner media uploads must use the existing authenticated UploadThing `adminMediaUploader`. Never use the public/customer uploader for owner promotions and do not add Firebase Storage.
+- The public journey remains browse → select → enquire → track in the shared customer Account. Prospec is enquiry-led: a displayed special is not a payment gateway, guaranteed stock reservation, checkout, or proof that payment has been captured.
+
+### Promotion record and price rules
+- Introduce a backwards-compatible promotion record with a stable promotion ID and a stable link to the existing offering/service ID. Do not replace service IDs, rewrite the existing catalogue, or use array positions as identities.
+- A promotion should carry: offering ID, optional short promotional title/label, regular/list price snapshot, special price, calculated amount saved, calculated percentage saved, optional image/media reference, status, start timestamp, end/expiry timestamp, audience, display order, created/updated timestamps and owner attribution where the existing activity model supports it.
+- Use the offering's existing BWP catalogue price as the regular/list price source when creating a new promotion; retain a snapshot on the promotion so the displayed comparison and historical promotion record remain understandable if the catalogue price later changes. Do not silently convert currency or alter stored catalogue prices.
+- Special price must be a finite, non-negative BWP amount and strictly lower than the regular price. Reject invalid values and zero/negative regular prices where a percentage/discount cannot be meaningfully calculated. Calculate savings and percentage from validated numeric values; do not trust client-supplied calculated fields.
+- Quote-on-request offerings do not have a numeric base price and must not be given a fabricated numeric discount. Keep them quote-based unless a separately approved quote-special model is specified.
+- Permit multiple promotion records over time, including future scheduled promotions, but prevent overlapping eligible promotions for the same offering unless a later product-owner decision explicitly defines stacking. Never stack discounts implicitly.
+- Define rounding consistently for BWP display and calculations; retain precise validated numeric values in storage and format only at presentation boundaries.
+
+### Owner Briefcase — Store & offers
+- Add a clearly labelled Specials / Pricing promotions area within the existing Store & offers workspace. Do not bury it in announcements or the reward-code editor.
+- Owner can create, edit, preview, publish, schedule, pause, resume, archive and delete a promotion. Deletion requires clear confirmation; archive is preferred for preserving history.
+- Creation/editing includes offering selection, current regular price context, special price, optional label/image, start and expiry, audience and ordering. Keep common fields visible and put scheduling/audience/advanced controls behind progressive disclosure.
+- Show a live calculation preview for amount and percentage saved. Recalculate when either price changes and show validation immediately without allowing an invalid save.
+- Use the existing owner session and protected workspace API for every mutation. Validate ownership, offering existence, division association, status, dates, audience, media URL and all price arithmetic server-side. Do not rely on hidden UI controls or client validation for authorization.
+- Preserve the existing Store autosave serialization/readback guarantees. Confirm a promotion is saved only after server readback matches the persisted record. Surface genuine save failures; do not show success optimistically.
+- Record meaningful promotion actions in the existing owner activity trail if supported, without creating noisy activity entries for every keystroke.
+
+### Promotion lifecycle and public eligibility
+- Support statuses: draft, scheduled, published, paused and archived. Only a published promotion whose start/end window includes the current time is eligible for public display.
+- A promotion with a future start is scheduled/not yet active; an expired promotion is no longer live; paused, draft and archived promotions are never presented as current specials.
+- Validate start before end. Define timezone handling explicitly and store timestamps in a consistent machine-readable form; render in the intended Botswana/local business context without ambiguous date strings.
+- Audience must support the whole Prospec Group and, where required, a specific one of the four divisions. Public filtering must use the actual offering division and validated audience values.
+- Public Store should show a clear special label, the crossed-out regular price, the special price, amount/percentage saved and relevant end date only when useful. Keep the offering name, division, description, availability and enquiry action clear. Do not rely on colour alone to communicate a discount.
+- Keep specials visually distinct from editorial announcements and reward-code campaigns. Do not duplicate the same promotion in several sections or imply urgency unless a real expiry exists.
+- A promotion does not override offering publication or availability. A hidden/unpublished offering cannot be promoted publicly; an unavailable offering must remain honestly marked unavailable even if a promotion record is live.
+
+### Customer selection, enquiry snapshots and expiry races
+- When a customer selects an offering with an eligible special, capture an immutable selection snapshot containing offering ID/name/division, regular price, special price, promotion ID, promotion label, calculated savings, currency and the exact displayed/selected price.
+- Preserve the existing customer identity, same-device continuity, Google linking, offline Firestore cache, pending-write acknowledgement, retry and duplicate-prevention behaviour. Do not remove offline enquiry submission to force a network-only checkout.
+- A promotion expiring or changing between selection and enquiry submission must never silently rewrite the customer's captured price. On an online submission, re-check current promotion eligibility where the existing server validation boundary permits it and return a clear refresh/confirm outcome if the offer changed. For an offline queued submission, retain the original local snapshot; reconcile after sync and flag a changed/expired offer for owner review or customer confirmation. Never silently charge, quote or substitute a different amount.
+- The enquiry remains a request for Prospec to review. The promotion snapshot is the price the customer saw/requested, not an automatic promise of stock, acceptance or payment. Owner may respond with a quote under the existing enquiry lifecycle, with the difference made explicit to the customer.
+- Existing enquiries and receipts must continue to render exactly from their historical snapshots when no promotion ID exists. Do not backfill invented promotion references into legacy records.
+
+### Validation and QA acceptance
+- [ ] Owner can create/edit/save a promotion against a real existing priced offering; invalid or quote-only price cases are rejected correctly.
+- [ ] Savings amount and percentage are calculated from trusted values and formatted consistently in BWP.
+- [ ] Draft, scheduled, published, paused, archived, future and expired states produce the correct owner and public visibility.
+- [ ] Start/end boundaries, timezone, invalid ranges and overlapping promotions are tested.
+- [ ] Division audience and whole-group audience filter against the real offering division.
+- [ ] Unpublished/hidden offerings cannot leak through a live promotion; availability remains independent and honest.
+- [ ] Owner media uses authenticated UploadThing and survives save/readback and public rendering.
+- [ ] Customer selection captures the correct promotion and immutable price snapshot.
+- [ ] Expiry/change between selection and submission is handled without silent price mutation, including offline queue/reconnect.
+- [ ] Existing discount claims/reward codes, enquiry quotes, payment records, receipts, announcements, service CRUD and catalogue prices remain unchanged.
+- [ ] Owner authorization, customer UID-scoped reads, Firestore offline behaviour, PWA install/update lifecycle and chatbot behaviour remain intact.
+- [ ] Lint, production build and existing identity/offline/typography/availability verification pass; browser functional and visual QA is separately recorded at mobile and desktop sizes.
+
+### Reference workflow inspected
+The Plug's Storefront Studio provides the useful workflow reference: featured content/live offers, regular and special prices, calculated savings, image upload, draft/scheduled/published/paused/archived lifecycle, start/expiry, audience, ordering and owner CRUD. Its public feed renders live offers with a promotional label, regular/special prices and savings, and carries the selected item/price into its customer request flow. Reuse these proven workflow ideas, not its business-specific labels, sneaker catalogue assumptions or visual identity.
+
+## Prospec master logo — asset usage and icon requirements
+
+- The approved brand-master image is `public/ProspecLogo.png`. Treat this as the source-of-truth Prospec logo asset; do not redraw, recolour, crop destructively, trace or replace it with an invented mark.
+- Use the full logo where its proportions and available space support it: public Store brand/header, appropriate owner/customer brand moments, social/share preview and other branded surfaces. Keep it crisp, correctly proportioned and legible; use `object-fit: contain` for the full logo. Do not force the full wordmark into tiny controls or repeat it decoratively throughout the interface.
+- The logo may be used as the source for app icons, browser favicon and Apple touch icon, but first inspect its actual dimensions, aspect ratio, transparent padding and legibility at small sizes. Create dedicated square 192×192 and 512×512 PNG derivatives with suitable background/clear safe area; create a maskable variant only when the mark remains safely inside the maskable zone. Do not simply rename the master file or declare incorrect dimensions in the manifest.
+- Once verified derivatives are created, update all active icon declarations consistently: Next metadata icons in `src/app/layout.tsx`, generated manifest in `src/app/manifest.ts`, static `public/manifest.webmanifest` if it remains part of the served/offline contract, and any favicon/apple-touch references. Ensure shortcut icons use the same approved app icon. Remove stale icon references only after confirming no route/build/browser relies on them.
+- Preserve the current PWA manifest identity, display settings, launch behaviour, theme colours, service-worker lifecycle, cache namespace and install prompt mechanics. This is a brand-asset replacement, not permission to alter installation behaviour.
+- Update social preview metadata to use the approved full logo only after confirming a suitable share-image composition and dimensions. Do not assume a favicon-sized asset is a good Open Graph image.
+- Keep the division logos separate from the group master logo. Use an approved division-specific asset beside a plain-English division name only when it exists; otherwise retain the approved labelled Lucide icon. Never use the group logo as a fake division mark.
+- Verify the full logo and each generated icon at actual header, browser-tab, installed-app, iOS home-screen and social-preview sizes. Check contrast against light/dark surfaces and ensure transparent edges do not disappear.
+- The master image was added to `public/ProspecLogo.png` in commit `b96aecc`. Its binary appearance and dimensions must be checked in the working repository before producing derivatives or claiming icon integration complete. Until that inspection is done, keep existing verified icon assets and references unchanged.
