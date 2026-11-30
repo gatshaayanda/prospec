@@ -13,7 +13,7 @@ const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
 export type AccountAttachment = { name: string; url: string; type: string; size: number };
 export type AccountMessage = { id: string; from: "customer" | "studio"; text: string; createdAt: string; attachment?: AccountAttachment };
-export type WorkspaceOrder = { id: string; syncState?: "pending" | "synced" | "failed"; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; custom?: boolean }[]; quoteRequired?: boolean; whatsapp?: string; notificationOptIn?: boolean; price: number; quotedPrice?: number; originalPrice?: number; discountAmount?: number; discountCode?: string; receiptNo?: string; paidAmount?: number; paidAt?: string; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; dueDate: string; customerName: string; email: string; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[] };
+export type WorkspaceOrder = { id: string; syncState?: "pending" | "synced" | "failed"; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; regularPrice?: number; specialPrice?: number; specialId?: string; specialSavings?: number; specialPercent?: number; custom?: boolean }[]; quoteRequired?: boolean; whatsapp?: string; notificationOptIn?: boolean; price: number; quotedPrice?: number; originalPrice?: number; discountAmount?: number; discountCode?: string; receiptNo?: string; paidAmount?: number; paidAt?: string; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; dueDate: string; customerName: string; email: string; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[] };
 
 type DiscountClaim = { id: string; email: string; code: string; amount: number; lapTime: number; createdAt: string; status: "Available" | "Redeemed" };
 type Props = {
@@ -252,7 +252,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           <summary><span><strong>{order.serviceName}</strong><small>{order.id} · {order.status}{order.syncState ? " · " + syncStateLabel(order.syncState) : ""}</small></span><b>View details</b></summary>
           <div className="sd-care-request-body">
             <p><strong>Submitted:</strong> {prettyDate(order.createdAt)}</p>
-            {order.serviceItems?.length ? <p><strong>Selected:</strong> {order.serviceItems.map(item => `${item.name} · ${item.price > 0 ? money(item.price) : order.quotedPrice ? "included in quote" : "price to be confirmed"}`).join(", ")}</p> : null}
+            {order.serviceItems?.length ? <div className="sd-care-selected-items"><strong>Selected:</strong>{order.serviceItems.map(item => <p key={item.id}>{item.name} · {item.specialId ? <><del>{money(item.regularPrice ?? item.price)}</del> <b>{money(item.specialPrice ?? item.price)}</b> <small>Special price at submission</small></> : item.price > 0 ? money(item.price) : order.quotedPrice ? "included in quote" : "price to be confirmed"}</p>)}</div> : null}
             {order.whatsapp ? <p><strong>WhatsApp:</strong> {order.whatsapp}</p> : null}
             {order.dueDate && <p><strong>Requested date:</strong> {order.dueDate}</p>}
             {order.brief && <p>{order.brief}</p>}
