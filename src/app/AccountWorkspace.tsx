@@ -12,7 +12,7 @@ const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
 export type AccountAttachment = { name: string; url: string; type: string; size: number };
 export type AccountMessage = { id: string; from: "customer" | "studio"; text: string; createdAt: string; attachment?: AccountAttachment };
-export type WorkspaceOrder = { id: string; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; custom?: boolean }[]; quoteRequired?: boolean; whatsapp?: string; notificationOptIn?: boolean; price: number; quotedPrice?: number; originalPrice?: number; discountAmount?: number; discountCode?: string; receiptNo?: string; paidAmount?: number; paidAt?: string; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; dueDate: string; customerName: string; email: string; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[] };
+export type WorkspaceOrder = { id: string; syncState?: "pending" | "synced" | "failed"; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; custom?: boolean }[]; quoteRequired?: boolean; whatsapp?: string; notificationOptIn?: boolean; price: number; quotedPrice?: number; originalPrice?: number; discountAmount?: number; discountCode?: string; receiptNo?: string; paidAmount?: number; paidAt?: string; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; dueDate: string; customerName: string; email: string; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[] };
 
 type DiscountClaim = { id: string; email: string; code: string; amount: number; lapTime: number; createdAt: string; status: "Available" | "Redeemed" };
 type Props = {
@@ -38,6 +38,7 @@ type Props = {
   announcementActive: boolean;
   onBrowse: () => void;
   onUpdateOrder: (orderId: string, update: (order: WorkspaceOrder) => WorkspaceOrder, notice: string) => void;
+  onRetryOrder: (order: WorkspaceOrder) => void;
   children?: ReactNode;
   requestForm?: ReactNode;
   onNewRequest: () => void;
@@ -48,7 +49,7 @@ type Props = {
 
 const prettyDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return value; } };
 
-export default function AccountWorkspace({ businessName, currency, customerUid, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, customerName, setCustomerName, email, whatsapp, setWhatsapp, setEmail, online, syncStatus, announcement, announcementActive, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
+export default function AccountWorkspace({ businessName, currency, customerUid, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, onRetryOrder, customerName, setCustomerName, email, whatsapp, setWhatsapp, setEmail, online, syncStatus, announcement, announcementActive, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [uploadingOrder, setUploadingOrder] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -72,6 +73,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     ...(order.messages || []).filter(message => message.from === "studio").map(message => ({ id: message.id, title: "Message from " + businessName, detail: message.text || (message.attachment ? "A file was shared with your request." : "A new request message is available."), createdAt: message.createdAt, kind: "message" as const }))
   ]).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 6), [filteredOrders, businessName]);
   const monogram = businessName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "B";
+  const syncStateLabel = (state?: WorkspaceOrder["syncState"]) => state === "pending" ? (online ? "Waiting to sync" : "Saved on this device · waiting to sync") : state === "failed" ? "Sync needs attention" : state === "synced" ? "Synced with Prospec" : "";
 
   useEffect(() => {
     let active = true;
@@ -156,7 +158,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     if (!messageText && !attachment) { setUploadNotice("Write a message or attach a file before sending."); return; }
     const message: AccountMessage = { id: "MSG-" + Date.now().toString(36), from: "customer", text: messageText, createdAt: new Date().toISOString(), ...(attachment ? { attachment } : {}) };
     void ensureCustomerAuth().then(() => updateDoc(doc(getProspecDb(), "prospecEnquiries", order.id), { messages: arrayUnion(message), updatedAt: message.createdAt })).catch(() => setUploadNotice("This message could not sync. Reconnect and try again."));
-    onUpdateOrder(order.id, current => ({ ...current, messages: [...(current.messages || []), message] }), "Message added to your Prospec request. It will sync when you are online.");
+    onUpdateOrder(order.id, current => ({ ...current, syncState: "pending", messages: [...(current.messages || []), message] }), "Message added to your Prospec request. It will sync when you are online.");
     setDrafts(current => ({ ...current, [order.id]: "" }));
     setUploadNotice("Message added to your Prospec request. It will sync when you are online.");
     setOpenThread(order.id);
@@ -199,7 +201,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         <span className="sd-account-brand-mark" aria-hidden="true">{monogram}<span className="sd-account-heart">♥</span></span>
         <div><span className="sd-account-overline">{businessName}</span><strong>Customer account</strong></div>
       </div>
-      <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Synced with Prospec" : syncStatus === "offline" ? "Offline · will sync" : syncStatus === "connecting" ? "Connecting account…" : "Sync needs attention"}</span>
+      <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Synced with Prospec" : syncStatus === "offline" ? "Offline · saved on device" : syncStatus === "connecting" ? "Connecting account…" : "Sync needs attention"}</span>
     </header>
 
     <div className="sd-google-account-row">
@@ -219,6 +221,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       <div className="sd-care-topline"><div className="sd-care-heading"><span className="sd-kicker">YOUR CUSTOMER SPACE</span><h2 id="sd-care-title">Current request</h2></div><span className="sd-availability" style={{ "--availability-color": availabilityColor } as React.CSSProperties}><i />{availabilityLabel}</span></div>
       {currentOrder ? <>
         <div className="sd-care-request"><div><span className="sd-care-label">REQUEST DETAILS</span><h3>{currentOrder.serviceItems?.length ? currentOrder.serviceItems.map(item => item.name).join(" + ") : currentOrder.serviceName}</h3><p>Received {timeAgo(currentOrder.createdAt)} · {formatShortDate(currentOrder.createdAt)} · {typeof currentOrder.quotedPrice === "number" ? "Proposed quote · " + money(currentOrder.quotedPrice) : currentOrder.serviceItems?.some(item => item.price === 0) ? "Quote to be confirmed" : "Catalogue estimate · " + money(currentOrder.price)}</p></div><span className="sd-care-status">{currentOrder.status}</span></div>
+        {currentOrder.syncState && <div className={`sd-care-sync-status is-${currentOrder.syncState}`} role="status"><span aria-hidden="true">●</span> {syncStateLabel(currentOrder.syncState)}{currentOrder.syncState === "failed" && <button type="button" onClick={() => onRetryOrder(currentOrder)} disabled={!online}>Retry sync</button>}</div>}
         <div className="sd-care-next"><span className="sd-care-label">WHAT HAPPENS NEXT</span><strong>{currentOrder.status === "New request" ? "Business review" : currentOrder.status === "Completed" ? "Request completed" : currentOrder.status === "Declined" ? "Request closed" : currentOrder.status === "Quote ready" ? "Your review" : currentOrder.status === "Reviewing" ? "Business reviewing" : currentOrder.status === "In progress" ? "Business working" : "Business handling"}</strong><p>{careMessage}</p>{lastBusinessUpdate && <small>Last business update · {formatShortDate(lastBusinessUpdate)}</small>}</div>
         <button type="button" className="sd-care-conversation" onClick={() => { setOpenThread(currentOrder.id); document.getElementById("care-request-" + currentOrder.id)?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Open conversation <span>↗</span></button>
       </> : <div className="sd-care-next sd-care-empty-state"><strong>Your next step starts here.</strong><p>{careMessage}</p><button type="button" className="sd-care-empty-action" onClick={selectedServices.length ? onContinueRequest : onBrowse}><span className="sd-care-action-mark" aria-hidden="true">{selectedServices.length ? "✓" : "＋"}</span><span className="sd-care-action-copy"><strong>{selectedServices.length ? `Continue with ${selectedServices.length} selected ${selectedServices.length === 1 ? "item" : "items"}` : "Browse the Store"}</strong><small>{selectedServices.length ? selectedServices.some(item => item.custom || item.price <= 0) ? "Review your request · Price to be confirmed" : `Review your request · ${money(selectedServices.reduce((sum, item) => sum + item.price, 0))}` : "Tap here to explore services and add items to your request."}</small></span><span className="sd-care-action-arrow" aria-hidden="true">→</span></button></div>}
@@ -252,7 +255,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         const messages = order.messages || [];
         const expanded = openThread === order.id;
         return <details className="sd-care-request-detail" id={"care-request-" + order.id} key={order.id} open={expanded}>
-          <summary><span><strong>{order.serviceName}</strong><small>{order.id} · {order.status}</small></span><b>View details</b></summary>
+          <summary><span><strong>{order.serviceName}</strong><small>{order.id} · {order.status}{order.syncState ? " · " + syncStateLabel(order.syncState) : ""}</small></span><b>View details</b></summary>
           <div className="sd-care-request-body">
             <p><strong>Submitted:</strong> {prettyDate(order.createdAt)}</p>
             {order.serviceItems?.length ? <p><strong>Selected:</strong> {order.serviceItems.map(item => `${item.name} · ${item.price > 0 ? money(item.price) : order.quotedPrice ? "included in quote" : "price to be confirmed"}`).join(", ")}</p> : null}

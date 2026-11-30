@@ -8192,3 +8192,14 @@ h1 em,
   background:color-mix(in srgb,var(--availability-color) 15%,#fff);
   color:color-mix(in srgb,var(--availability-color) 84%,#172033);
 }
+/* Customer-side Firestore acknowledgement states. Keep the copy readable and non-alarming. */
+.sd-care-sync-status{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px;padding:8px 10px;border:1px solid #c9d8e5;border-radius:9px;background:#f4f8fb;color:#40556b;font-size:.74rem;font-weight:750}
+.sd-care-sync-status>span{font-size:.58rem;color:#647f98}
+.sd-care-sync-status.is-pending{border-color:#e5bd69;background:#fff8e8;color:#79500c}
+.sd-care-sync-status.is-pending>span{color:#a66a12}
+.sd-care-sync-status.is-synced{border-color:#9bcfb8;background:#effaf5;color:#155d43}
+.sd-care-sync-status.is-synced>span{color:#16866a}
+.sd-care-sync-status.is-failed{border-color:#e8aaa5;background:#fff0ef;color:#992f29}
+.sd-care-sync-status.is-failed>span{color:#b42318}
+.sd-care-sync-status button{margin-left:auto;padding:5px 9px;border:1px solid currentColor;border-radius:7px;background:#fff;color:inherit;font:inherit;font-weight:850}
+.sd-care-sync-status button:disabled{opacity:.5;cursor:not-allowed}

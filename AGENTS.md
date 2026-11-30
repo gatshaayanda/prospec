@@ -44,6 +44,13 @@ The sole public owner entry is the icon-only 💼 footer control. One access-wor
 - The bottom-fixed placement is the approved Iteration 13/Africhiko pattern. Do not convert it to an inline/top-of-page element. Keep placement stable; change only branding/assets and isolated cache namespace. Do not fake a prompt, duplicate listeners or change native prompt lifecycle mechanics.
 - Offline copy must explain that Firestore retains a persistent local cache and queues supported customer writes until connectivity returns. Uploads still require internet.
 
+## Customer offline reliability — 30 November 2026
+- Customer Account surfaces Firestore per-document pending-write acknowledgement. Failed customer enquiry writes remain visible locally and can be retried while connected using the original enquiry document ID; this is an idempotent retry, not a second request.
+- Supported customer Firestore writes use the existing persistent local cache. Customer identity must already be initialized on the device before a fully offline submission can be attempted; first-time Google sign-in and UploadThing attachments require internet.
+- Owner Briefcase CRUD remains online-only. Never imply that owner changes are queued offline or published from a disconnected device.
+- Keep the service worker cache strategy, cache namespaces, update lifecycle and install prompt protected. The current network-first public navigation, cached shell and bounded approved-image strategy were reviewed and left unchanged in this release.
+- Browser QA remains required for offline reload, queued enquiry/message, reconnect acknowledgement, duplicate prevention, failed-write retry and owner online-only messaging. Static verification does not prove runtime sync.
+
 ## Verification
 - npm run lint
 - npm run build (includes verify:identity, verify:offline and verify:typography)

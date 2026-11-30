@@ -44,5 +44,15 @@
 6. Verify owner Briefcase behaviour honestly as online-only until a durable, authenticated, idempotent offline outbox and conflict handling are implemented.
 7. Verify media remains clearly marked pending until upload and the saved media reference both succeed.
 
+## Customer offline reliability release — implementation checkpoint
+
+- Customer enquiry writes use stable `setDoc` document IDs, so retrying a failed write targets the same enquiry instead of creating a second record. The ID is retained in the local request record.
+- Customer Account now reflects Firestore per-document `hasPendingWrites` metadata as pending or synced, preserves failed local requests when the server query does not contain them, and offers a same-ID retry when connected.
+- The public offline page now distinguishes supported customer Firestore queueing from owner Briefcase operations, which remain online-only. Uploads and Google sign-in still require connectivity.
+- The existing service worker already has a network-first public navigation strategy, a precached Store/offline shell, bounded approved-image caching, and network-only API/private-route handling. It was intentionally left unchanged; changing its lifecycle or cache namespace was not justified by this source review.
+- Build-time checks were extended for the new acknowledgement/retry contract. They are static source checks, not a substitute for browser disconnection/reconnection QA.
+- Required live QA: disconnect after the customer identity and Store have loaded; submit an enquiry; reload while offline; reconnect; confirm the same request appears once in the owner Briefcase; repeat for a text message; force a rejected write and verify Retry sync. Owner Briefcase offline CRUD remains explicitly unsupported.
+
 ## Change policy
+
 This is a recorded audit, not authorisation to redesign the Store, Account, Briefcase, PWA install lifecycle or Firebase architecture. Preserve the current golden baseline and make only narrowly scoped corrections after the live failure is reproduced.
