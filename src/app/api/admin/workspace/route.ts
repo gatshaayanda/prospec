@@ -84,8 +84,21 @@ export async function PUT(request: NextRequest) {
         if (typeof item.id !== "string" || !/^[a-z0-9-]{3,100}$/i.test(item.id) || !service || typeof service.industry !== "string" || item.division !== service.industry || typeof regular !== "number" || !Number.isFinite(regular) || regular <= 0 || typeof special !== "number" || !Number.isFinite(special) || special <= 0 || special >= regular || !allowedSpecialStatuses.includes(String(item.status))) return NextResponse.json({ error: "A Special has an invalid offering, division, price or status." }, { status: 400 });
         const startTime = typeof startAt === "string" && startAt ? Date.parse(startAt) : null;
         const endTime = typeof endAt === "string" && endAt ? Date.parse(endAt) : null;
-        if ((startAt && (typeof startAt !== "string" || !Number.isFinite(startTime))) || (endAt && (typeof endAt !== "string" || !Number.isFinite(endTime))) || (startTime !== null && endTime !== null && endTime <= startTime)) return NextResponse.json({ error: "A Special has an invalid start or expiry date." }, { status: 400 });
+        if ((startAt && (typeof startAt !== "string" || !Number.isFinite(startTime))) || (endAt && (typeof endAt !== "string" || !Number.isFinite(endTime))) || (startTime !== null && endTime !== null && endTime <= startTime) || (item.status === "Scheduled" && startTime === null)) return NextResponse.json({ error: "A Special has an invalid start or expiry date. Scheduled Specials need a valid start date." }, { status: 400 });
         specials.push({ id: item.id, serviceId: item.serviceId, division: item.division, regularPrice: regular, specialPrice: special, ...(startTime !== null ? { startAt } : {}), ...(endTime !== null ? { endAt } : {}), status: item.status, createdAt: typeof item.createdAt === "string" ? item.createdAt.slice(0, 40) : new Date().toISOString(), updatedAt: typeof item.updatedAt === "string" ? item.updatedAt.slice(0, 40) : new Date().toISOString() });
+      }
+      for (let index = 0; index < specials.length; index += 1) {
+        const current = specials[index];
+        if (current.status !== "Published" && current.status !== "Scheduled") continue;
+        const currentStart = typeof current.startAt === "string" ? Date.parse(current.startAt) : Number.NEGATIVE_INFINITY;
+        const currentEnd = typeof current.endAt === "string" ? Date.parse(current.endAt) : Number.POSITIVE_INFINITY;
+        for (let otherIndex = index + 1; otherIndex < specials.length; otherIndex += 1) {
+          const other = specials[otherIndex];
+          if (other.serviceId !== current.serviceId || (other.status !== "Published" && other.status !== "Scheduled")) continue;
+          const otherStart = typeof other.startAt === "string" ? Date.parse(other.startAt) : Number.NEGATIVE_INFINITY;
+          const otherEnd = typeof other.endAt === "string" ? Date.parse(other.endAt) : Number.POSITIVE_INFINITY;
+          if (currentStart <= otherEnd && otherStart <= currentEnd) return NextResponse.json({ error: "Only one published or scheduled Special can cover an offering at a time. Pause, archive or change the dates of the overlapping promotion." }, { status: 400 });
+        }
       }
       const savedStorefront = {
         services,
