@@ -778,7 +778,8 @@ export default function Home() {
     let active = true;
     let stopEnquiries: (() => void) | undefined;
     let stopStorefront: (() => void) | undefined;
-    ensureCustomerAuth().then(user => {
+    const startCustomerSession = () => {
+      void ensureCustomerAuth().then(user => {
       if (!active) return;
       setCustomerUid(user.uid);
       setCloudSyncStatus(navigator.onLine ? "connecting" : "offline");
@@ -829,7 +830,11 @@ export default function Home() {
           } : current.receiptProfile,
         }));
       }, () => { if (active) setCloudSyncStatus("error"); });
-    }).catch(() => { if (active) setCloudSyncStatus(navigator.onLine ? "error" : "offline"); });
+      }).catch(() => { if (active) setCloudSyncStatus(navigator.onLine ? "error" : "offline"); });
+    };
+    const waitForGoogleRedirect = window.sessionStorage.getItem("prospec-google-redirect-pending") === "1";
+    if (waitForGoogleRedirect) window.addEventListener("prospec-google-redirect-settled", startCustomerSession, { once: true });
+    else startCustomerSession();
     const offline = () => setCloudSyncStatus("offline");
     const online = () => setCloudSyncStatus("connecting");
     window.addEventListener("offline", offline);
@@ -840,6 +845,7 @@ export default function Home() {
       stopStorefront?.();
       window.removeEventListener("offline", offline);
       window.removeEventListener("online", online);
+      window.removeEventListener("prospec-google-redirect-settled", startCustomerSession);
     };
   }, []);
 
