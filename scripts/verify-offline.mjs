@@ -12,13 +12,13 @@ const layout = read("../src/app/layout.tsx");
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
-check(sw.includes('const CACHE_VERSION = "prospec-shell-v1"'), "Prospec app-shell cache namespace must be isolated");
+check(sw.includes('const CACHE_VERSION = "prospec-shell-v2"'), "Prospec app-shell cache namespace must be isolated");
 check(sw.includes('event.waitUntil(self.skipWaiting())'), "user-approved worker activation must be awaited by the message event");
 check(sw.includes("navigationPreload.enable()") && sw.includes("event.preloadResponse"), "navigation preload must be optional and used by network-first page loads");
 check(sw.includes("function isSafePublicHtml") && sw.includes('value === "cookie"') && sw.includes('value === "authorization"'), "public HTML caching must reject cookie- or authorization-varying responses");
 check(sw.includes("sensitiveQuery.test(key)") && sw.includes("responseOrigin === self.location.origin"), "public HTML caching must reject sensitive query strings and cross-origin redirects");
 check(sw.includes("response.status >= 500") && sw.includes("networkFirstNavigation(request, event)"), "cached public pages must recover from transient server errors");
-check(page.includes('caches.open("prospec-shell-v1")') && page.includes('shell.match("/")') && page.includes('shell.match("/offline")'), "Store must detect the current Prospec offline shell");
+check(page.includes('caches.open("prospec-shell-v2")') && page.includes('shell.match("/")') && page.includes('shell.match("/offline")'), "Store must detect the current Prospec offline shell");
 check(page.includes('window.localStorage.setItem(getStorageKey(STORAGE_KEY), JSON.stringify(data))'), "customer/admin preview changes must be synchronously saved before success feedback");
 check(page.includes("prospecCatalogue") && page.includes("prospecDivisions") && page.includes("catalogueDivision"), "public Store must render the four Prospec divisions and filterable catalogue");
 check(page.includes("Quote on request") && page.includes("service.custom || service.price <= 0"), "unpriced catalogue items must remain requestable without showing P0");
