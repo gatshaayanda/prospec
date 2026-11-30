@@ -97,43 +97,41 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
   }, [customerName, email, whatsapp, setCustomerName, setEmail, setWhatsapp]);
 
   async function connectGoogleAccount() {
-    if (googleBusy || googleConnected) return;
+    if (googleBusy) return;
     setGoogleBusy(true);
     setUploadNotice("");
     try {
       const currentUser = await ensureCustomerAuth();
-      if (currentUser.providerData.some(item => item.providerId === "google.com")) {
-        await finishGoogleConnection(currentUser, false);
-        return;
-      }
-
       const guestIdToken = currentUser.isAnonymous ? await currentUser.getIdToken() : "";
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
+      let accountUser = currentUser;
 
-      try {
-        // Match the proven BOEMO customer-account flow: link Google to the
-        // existing guest identity in a user-initiated popup, without a page
-        // redirect or a second anonymous session.
-        const linked = await linkWithPopup(currentUser, provider);
-        await finishGoogleConnection(linked.user, false);
-      } catch (linkError) {
-        const code = (linkError as { code?: string }).code;
-        if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use" && code !== "auth/account-exists-with-different-credential") throw linkError;
-        const googleCredential = linkError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(linkError) : null;
-        if (!googleCredential) throw linkError;
-
-        const signedIn = await signInWithCredential(getProspecAuth(), googleCredential);
-        const googleIdToken = await signedIn.user.getIdToken();
-        const response = await fetch("/api/customer/migrate-guest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
-        });
-        const result = await response.json().catch(() => ({})) as { error?: string };
-        if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous customer requests could not be recovered yet. Keep this session and try again.");
-        await finishGoogleConnection(signedIn.user, false);
+      if (!currentUser.providerData.some(item => item.providerId === "google.com")) {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        try {
+          // Link Google to the current guest identity where possible.
+          const linked = await linkWithPopup(currentUser, provider);
+          accountUser = linked.user;
+        } catch (linkError) {
+          const code = (linkError as { code?: string }).code;
+          if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use" && code !== "auth/account-exists-with-different-credential") throw linkError;
+          const googleCredential = linkError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(linkError) : null;
+          if (!googleCredential) throw linkError;
+          accountUser = (await signInWithCredential(getProspecAuth(), googleCredential)).user;
+        }
       }
+
+      // Always reconcile history, including when Google was already linked or
+      // linking succeeded on a guest UID that differs from an older request UID.
+      const googleIdToken = await accountUser.getIdToken(true);
+      const response = await fetch("/api/customer/migrate-guest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string; migrated?: number };
+      if (!response.ok) throw new Error(result.error || "Google connected, but Prospec could not restore your previous requests yet. Please try again.");
+      await finishGoogleConnection(accountUser, true);
     } catch (error) {
       setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your customer session has been kept; check your connection and try again.");
     } finally {
