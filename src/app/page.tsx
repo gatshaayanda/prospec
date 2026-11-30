@@ -791,7 +791,7 @@ export default function Home() {
         if (typeof profile.email === "string" && profile.email) setEmail(profile.email);
         if (typeof profile.phone === "string" && profile.phone) setWhatsapp(profile.phone);
       }).catch(() => { /* contact details can still be entered manually */ });
-      const enquiriesQuery = query(collection(db, "prospecEnquiries"), where("customerId", "==", user.uid), orderBy("createdAt", "desc"));
+      const enquiriesQuery = query(collection(db, "prospecEnquiries"), where("customerId", "==", user.uid));
       stopEnquiries = onSnapshot(enquiriesQuery, { includeMetadataChanges: true }, snapshot => {
         if (!active) return;
         if (viewRef.current !== "admin") {
