@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { GoogleAuthProvider, linkWithPopup, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, getRedirectResult, linkWithRedirect, signInWithCredential, signInWithRedirect } from "firebase/auth";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { getProspecAuth, getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
 import ReceiptDocument, { type ReceiptProfile } from "@/app/ReceiptDocument";
@@ -91,28 +91,44 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     return () => { active = false; };
   }, [customerUid, setCustomerName, setEmail, setWhatsapp]);
 
-  async function connectGoogleAccount() {
-    if (googleBusy || googleConnected) return;
-    setGoogleBusy(true);
-    setUploadNotice("");
+  async function finishGoogleConnection(user: import("firebase/auth").User, accountChanged: boolean) {
+    const profileRef = doc(getProspecDb(), "prospecCustomers", user.uid);
+    const existingSnapshot = await getDoc(profileRef);
+    const existing = existingSnapshot.exists() ? existingSnapshot.data() : {};
+    const profile = {
+      uid: user.uid,
+      name: user.displayName || (typeof existing.name === "string" ? existing.name : customerName || ""),
+      email: user.email || (typeof existing.email === "string" ? existing.email : email),
+      phone: typeof existing.phone === "string" && existing.phone ? existing.phone : whatsapp,
+      updatedAt: new Date().toISOString(),
+    };
+    await setDoc(profileRef, profile, { merge: true });
+    setCustomerName(profile.name);
+    setEmail(profile.email);
+    setWhatsapp(profile.phone);
+    setGoogleConnected(user.providerData.some(item => item.providerId === "google.com"));
+    setUploadNotice("Your Google account is connected. Your contact details can now be restored when you sign in on another device.");
+    if (accountChanged) window.location.reload();
+  }
+
+  useEffect(() => {
+    let active = true;
     const auth = getProspecAuth();
-    let accountChanged = false;
-    try {
-      const currentUser = await ensureCustomerAuth();
-      const guestIdToken = currentUser.isAnonymous ? await currentUser.getIdToken() : null;
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      let user = currentUser;
-      if (!currentUser.providerData.some(item => item.providerId === "google.com")) {
+    void (async () => {
+      try {
+        let credential;
         try {
-          user = (await linkWithPopup(currentUser, provider)).user;
-        } catch (error) {
-          const code = (error as { code?: string }).code;
-          if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use") throw error;
-          user = (await signInWithPopup(auth, provider)).user;
-          accountChanged = user.uid !== currentUser.uid;
+          credential = await getRedirectResult(auth);
+        } catch (redirectError) {
+          const code = (redirectError as { code?: string }).code;
+          if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use") throw redirectError;
+          const googleCredential = GoogleAuthProvider.credentialFromError(redirectError);
+          if (!googleCredential) throw redirectError;
+          const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
+          const signedIn = await signInWithCredential(auth, googleCredential);
+          const accountChanged = Boolean(guestIdToken && signedIn.user.uid !== auth.currentUser?.uid);
           if (accountChanged && guestIdToken) {
-            const googleIdToken = await user.getIdToken();
+            const googleIdToken = await signedIn.user.getIdToken();
             const response = await fetch("/api/customer/migrate-guest", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -121,29 +137,50 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
             const result = await response.json().catch(() => ({})) as { error?: string };
             if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous guest requests could not be moved safely. Contact Prospec before continuing on this device.");
           }
+          window.sessionStorage.removeItem("prospec-google-guest-token");
+          if (active) await finishGoogleConnection(signedIn.user, accountChanged);
+          return;
         }
+        if (credential) {
+          const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
+          const accountChanged = Boolean(guestIdToken && credential.user.uid !== auth.currentUser?.uid);
+          window.sessionStorage.removeItem("prospec-google-guest-token");
+          if (active) await finishGoogleConnection(credential.user, accountChanged);
+        } else if (auth.currentUser?.providerData.some(item => item.providerId === "google.com") && active) {
+          setGoogleConnected(true);
+        }
+      } catch (error) {
+        window.sessionStorage.removeItem("prospec-google-guest-token");
+        if (active) setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Check your connection and try again.");
+      } finally {
+        if (active) setGoogleBusy(false);
       }
-      const profileRef = doc(getProspecDb(), "prospecCustomers", user.uid);
-      const existingSnapshot = await getDoc(profileRef);
-      const existing = existingSnapshot.exists() ? existingSnapshot.data() : {};
-      const profile = {
-        uid: user.uid,
-        name: user.displayName || (typeof existing.name === "string" ? existing.name : customerName || ""),
-        email: user.email || (typeof existing.email === "string" ? existing.email : email),
-        phone: typeof existing.phone === "string" && existing.phone ? existing.phone : whatsapp,
-        updatedAt: new Date().toISOString(),
-      };
-      await setDoc(profileRef, profile, { merge: true });
-      setCustomerName(profile.name);
-      setEmail(profile.email);
-      setWhatsapp(profile.phone);
-      setGoogleConnected(user.providerData.some(item => item.providerId === "google.com"));
-      setUploadNotice("Your Google account is connected. Your contact details can now be restored when you sign in on another device.");
-      if (accountChanged) window.location.reload();
+    })();
+    return () => { active = false; };
+  }, []);
+
+  async function connectGoogleAccount() {
+    if (googleBusy || googleConnected) return;
+    setGoogleBusy(true);
+    setUploadNotice("");
+    try {
+      const auth = getProspecAuth();
+      const currentUser = await ensureCustomerAuth();
+      if (currentUser.providerData.some(item => item.providerId === "google.com")) {
+        await finishGoogleConnection(currentUser, false);
+        setGoogleBusy(false);
+        return;
+      }
+      if (currentUser.isAnonymous) {
+        const guestIdToken = await currentUser.getIdToken();
+        window.sessionStorage.setItem("prospec-google-guest-token", guestIdToken);
+      }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await linkWithRedirect(currentUser, provider);
     } catch (error) {
-      setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Check your connection and try again.");
-      if (accountChanged) window.location.reload();
-    } finally {
+      window.sessionStorage.removeItem("prospec-google-guest-token");
+      setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be started. Check your connection and try again.");
       setGoogleBusy(false);
     }
   }
