@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getProspecAdminDb();
-    const googleEmail = google.email.trim().toLowerCase();
+    const googleEmail = googleUser.email.trim().toLowerCase();
     const candidates = new Map<string, QueryDocumentSnapshot>();
     if (guestUid && guestUid !== google.uid) {
       const byGuest = await db.collection("prospecEnquiries").where("customerId", "==", guestUid).get();
