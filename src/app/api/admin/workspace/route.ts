@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       adminDb.collection("prospecEnquiries").orderBy("createdAt", "desc").limit(500).get(),
     ]);
     return NextResponse.json({
-      storefront: storefront.exists ? storefront.data() : null,
+      storefront: storefront.exists ? (growth ? Object.fromEntries(Object.entries(storefront.data() || {}).filter(([key]) => key !== "specials")) : storefront.data()) : null,
       enquiries: enquiries.docs.map(doc => {
         const record = doc.data();
         if (owner) return { id: doc.id, ...record };
