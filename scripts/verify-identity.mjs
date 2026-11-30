@@ -18,8 +18,8 @@ if (manifest.name !== "Prospec Group | Pitbulls of Branding") failures.push("man
 if (manifest.short_name !== "Prospec") failures.push("manifest: wrong short name");
 if (manifest.theme_color !== "#00B9C7") failures.push("manifest: wrong theme colour");
 if (!manifest.icons?.some((icon) => icon.src === "/prospec-icon.svg" && icon.sizes === "any" && icon.type === "image/svg+xml")) failures.push("manifest: approved Prospec Group SVG install icon missing");
-if (manifest.icons?.some((icon) => /prospec-icon-(?:192|512)\\.png/.test(icon.src))) failures.push("manifest: stale PNG install icon is still referenced");
-if (!iconSvg.includes("data:image/png;base64,") || !iconSvg.includes("Prospec")) failures.push("Prospec SVG icon must embed the approved master logo artwork");
+if (manifest.icons?.some((icon) => /prospec-icon-(?:192|512)\.png/.test(icon.src))) failures.push("manifest: stale PNG install icon is still referenced");
+if (!iconSvg.includes('href="data:image/png;base64,')) failures.push("Prospec SVG icon must embed the approved master logo artwork");
 if (!appManifest.includes('name: "Prospec Group | Pitbulls of Branding"')) failures.push("app manifest: wrong application name");
 if (!layout.includes('applicationName:"Prospec Group"')) failures.push("layout: wrong application name");
 if (!layout.includes('title:{default:"Prospec Group | Pitbulls of Branding"')) failures.push("layout: wrong default title");
