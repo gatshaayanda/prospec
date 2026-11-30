@@ -244,6 +244,26 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       <button type="button" onClick={() => { setRewardsOpen(true); window.setTimeout(() => document.getElementById("care-rewards")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }}>Rewards</button>
     </nav>
 
+    {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-prospec" aria-label="Updates and current specials">
+      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What's happening</h2></div></div>
+      {announcementActive && announcement.trim() && <details className="sd-account-collapsible sd-account-business-update">
+        <summary><span className="sd-account-update-summary"><strong>Business updates</strong><small>{announcement.trim().slice(0, 96)}{announcement.trim().length > 96 ? "…" : ""}</small></span><b>1 update</b></summary>
+        <div><span className="sd-kicker">{businessName.toUpperCase()}</span><h3>Business update</h3><p>{announcement.trim()}</p></div>
+      </details>}
+      {specials.length > 0 && <details className="sd-account-collapsible sd-account-specials">
+        <summary><span>Current specials</span><b>{specials.length} {specials.length === 1 ? "offer" : "offers"}</b></summary>
+        <div className="sd-account-special-list">
+          {specials.map(special => <article key={special.id}>
+            <div><strong>{special.serviceName}</strong><small>{special.division}</small></div>
+            <div className="sd-account-special-pricing"><del>{money(special.regularPrice)}</del><strong>{money(special.specialPrice)}</strong><small>Save {money(Math.max(0, special.regularPrice - special.specialPrice))}</small></div>
+            {special.endAt && <p>Offer ends {new Date(special.endAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>}
+          </article>)}
+          <button type="button" className="sd-account-secondary-action" onClick={onBrowse}>Browse specials in Store →</button>
+          <p className="sd-account-special-note">Special prices apply to new requests while the offer is active. Your existing requests keep the price captured when you submitted them.</p>
+        </div>
+      </details>}
+    </section>}
+
     <section className="sd-account-detail-section" id="care-requests">
       <div className="sd-account-detail-heading"><div><span className="sd-kicker">RECENT ACTIVITY</span><h2>Your updates</h2></div><span>{accountUpdates.length} updates</span></div>
       {accountUpdates.length ? <ol className="sd-care-feed">{accountUpdates.slice(0,5).map(update=><li key={update.id}><span className={update.kind === "message" ? "is-message" : "is-status"} aria-hidden="true">{update.kind === "message" ? "✉" : "♥"}</span><div><strong>{update.title}</strong><p>{update.detail}</p>{update.createdAt && <time>{formatShortDate(update.createdAt)}</time>}</div></li>)}</ol> : <p className="sd-account-notification-empty">Your updates will appear here when the business responds or changes your request status.</p>}
@@ -278,25 +298,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
 
 {matchingRewards.length > 0 && <details className="sd-account-collapsible" id="care-rewards" open={rewardsOpen} onToggle={event => setRewardsOpen(event.currentTarget.open)}><summary><span>Rewards</span><b>{matchingRewards.length ? `${matchingRewards.length} available` : "View details"}</b></summary><div><p>Rewards earned in the Store are linked to this email.</p>{matchingRewards.map(claim => <article key={claim.id}><strong>{claim.code}</strong><b>{money(claim.amount)} off</b><span>{claim.status}</span></article>)}{matchingRewards.length === 0 && <p className="sd-account-notification-empty">Rewards earned in the Store will appear here when linked to your email address.</p>}</div></details>}
 
-    {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-prospec" aria-label="Updates and current specials">
-      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What's happening</h2></div></div>
-      {announcementActive && announcement.trim() && <details className="sd-account-collapsible sd-account-business-update">
-        <summary><span>Business updates</span><b>1 update</b></summary>
-        <div><span className="sd-kicker">{businessName.toUpperCase()}</span><h3>Business update</h3><p>{announcement.trim()}</p></div>
-      </details>}
-      {specials.length > 0 && <details className="sd-account-collapsible sd-account-specials">
-        <summary><span>Current specials</span><b>{specials.length} {specials.length === 1 ? "offer" : "offers"}</b></summary>
-        <div className="sd-account-special-list">
-          {specials.map(special => <article key={special.id}>
-            <div><strong>{special.serviceName}</strong><small>{special.division}</small></div>
-            <div className="sd-account-special-pricing"><del>{money(special.regularPrice)}</del><strong>{money(special.specialPrice)}</strong><small>Save {money(Math.max(0, special.regularPrice - special.specialPrice))}</small></div>
-            {special.endAt && <p>Offer ends {new Date(special.endAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>}
-          </article>)}
-          <button type="button" className="sd-account-secondary-action" onClick={onBrowse}>Browse specials in Store →</button>
-          <p className="sd-account-special-note">Special prices apply to new requests while the offer is active. Your existing requests keep the price captured when you submitted them.</p>
-        </div>
-      </details>}
-    </section>}
+
     {uploadNotice && <p className="sd-account-feedback" role="status">{uploadNotice}</p>}
 
     {googleConnected && normalizedEmail && <p className="sd-account-verified-email">Google account · {email}</p>}
