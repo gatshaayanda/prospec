@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run verify:identity && npm run verify:offline && npm run verify:typography && next build",
+    "build": "npm run verify:identity && npm run verify:offline && npm run verify:typography && npm run verify:availability && next build",
     "start": "next start",
     "lint": "eslint .",
     "verify:identity": "node scripts/verify-identity.mjs",
