@@ -21,13 +21,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Use a verified Google account to recover your Prospec customer records." }, { status: 403 });
     }
 
+    // The saved guest token may be stale after an account-collision sign-in.
+    // Its failure must not prevent the verified-email recovery path below.
     let guestUid: string | null = null;
     if (typeof body.guestIdToken === "string" && body.guestIdToken) {
-      const guest = await adminAuth.verifyIdToken(body.guestIdToken, true);
-      if (guest.firebase?.sign_in_provider !== "anonymous") {
-        return NextResponse.json({ error: "The previous session is not an anonymous Prospec guest account." }, { status: 403 });
+      try {
+        const guest = await adminAuth.verifyIdToken(body.guestIdToken, true);
+        if (guest.firebase?.sign_in_provider === "anonymous") guestUid = guest.uid;
+      } catch {
+        guestUid = null;
       }
-      guestUid = guest.uid;
     }
 
     const db = getProspecAdminDb();
@@ -38,9 +41,8 @@ export async function POST(request: NextRequest) {
       for (const enquiry of byGuest.docs) candidates.set(enquiry.id, enquiry);
     }
 
-    // Recovery must still work when the browser lost the guest handoff token.
-    // A verified Google email is matched only to enquiries owned by an anonymous
-    // Firebase identity; records belonging to another signed-in account are never reassigned.
+    // Also recover when the browser lost its guest handoff token. Only records
+    // whose saved email matches the verified Google email can be reassigned.
     const byEmail = await db.collection("prospecEnquiries").where("email", "==", googleEmail).get();
     for (const enquiry of byEmail.docs) candidates.set(enquiry.id, enquiry);
 
@@ -50,16 +52,17 @@ export async function POST(request: NextRequest) {
     for (const enquiry of candidates.values()) {
       const data = enquiry.data();
       const ownerUid = typeof data.customerId === "string" ? data.customerId : "";
-      if (!ownerUid || ownerUid === google.uid) continue;
+      const recordEmail = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+      if (!ownerUid || ownerUid === google.uid || recordEmail !== googleEmail) continue;
+
       if (guestUid && ownerUid === guestUid) {
         batch.push(enquiry);
       } else {
         let owner;
         try { owner = await adminAuth.getUser(ownerUid); }
         catch { continue; }
-        if (owner.providerData.length === 0 && typeof data.email === "string" && data.email.trim().toLowerCase() === googleEmail) {
-          batch.push(enquiry);
-        }
+        // Never transfer a request from another provider-linked Firebase user.
+        if (owner.providerData.length === 0) batch.push(enquiry);
       }
       if (batch.length === 400) { batches.push(batch); batch = []; }
     }
