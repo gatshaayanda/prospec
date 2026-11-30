@@ -8205,3 +8205,107 @@ h1 em,
 .sd-care-sync-status.is-failed>span{color:#b42318}
 .sd-care-sync-status button{margin-left:auto;padding:5px 9px;border:1px solid currentColor;border-radius:7px;background:#fff;color:inherit;font:inherit;font-weight:850}
 .sd-care-sync-status button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Owner Briefcase — consolidated performance and finance workspaces. */
+.serviceDemo .sd-performance-workspace{display:grid;gap:16px}
+.serviceDemo .sd-performance-workspace>.sd-admin-help{margin:-8px 0 0;max-width:850px}
+.serviceDemo .sd-performance-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.serviceDemo .sd-performance-summary article{display:grid;gap:6px;min-width:0;padding:13px;border:1px solid #dfe5ec;border-radius:12px;background:#fff}
+.serviceDemo .sd-performance-summary article span{color:#526075;font-size:.76rem;font-weight:800}
+.serviceDemo .sd-performance-summary article strong{color:#172033;font-size:1.65rem;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+.serviceDemo .sd-performance-summary article small{color:#667085;font-size:.72rem;line-height:1.4}
+.serviceDemo .sd-performance-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.serviceDemo .sd-performance-detail{min-width:0;padding:14px;border:1px solid #dfe5ec;border-radius:12px;background:#fff}
+.serviceDemo .sd-subsection-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.serviceDemo .sd-subsection-heading h3{margin:3px 0 0;color:#172033;font-size:1rem}
+.serviceDemo .sd-subsection-heading>strong{color:#172033;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.serviceDemo .sd-performance-detail .sd-performance-track{margin:12px 0 8px}
+.serviceDemo .sd-performance-detail p{margin:0;color:#596579;font-size:.76rem;line-height:1.45}
+.serviceDemo .sd-performance-disclosure{padding:12px 14px;border:1px solid #dfe5ec;border-radius:11px;background:#fff;color:#172033}
+.serviceDemo .sd-performance-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:.84rem;font-weight:800;list-style:none}
+.serviceDemo .sd-performance-disclosure>summary::-webkit-details-marker{display:none}
+.serviceDemo .sd-performance-disclosure>summary:after{content:"+";font-size:1.1rem;color:#526075}
+.serviceDemo .sd-performance-disclosure[open]>summary:after{content:"−"}
+.serviceDemo .sd-performance-disclosure>summary span{margin-left:auto;color:#667085;font-size:.7rem;font-weight:600}
+.serviceDemo .sd-performance-disclosure .sd-event-list{margin-top:12px}
+.serviceDemo .sd-performance-disclosure .sd-event-list article{border-color:#e7ebf0}
+.serviceDemo .sd-performance-disclosure .sd-event-list strong{color:#172033}
+.serviceDemo .sd-performance-disclosure .sd-event-list small{color:#667085}
+.serviceDemo .sd-finance-panel{display:grid;gap:16px}
+.serviceDemo .sd-finance-panel>.sd-panel-head{margin-bottom:0}
+.serviceDemo .sd-finance-position{padding:15px;border:1px solid #dfe5ec;border-radius:13px;background:#f8fafc}
+.serviceDemo .sd-finance-division{padding:6px 9px;border-radius:99px;background:#e8eef5;color:#46556b;font-size:.7rem;font-weight:800}
+.serviceDemo .sd-finance-primary-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:13px 0 8px}
+.serviceDemo .sd-finance-primary-metrics article{gap:5px;padding:13px;border-color:#dfe5ec;background:#fff}
+.serviceDemo .sd-finance-primary-metrics small{color:#526075;font-size:.74rem;font-weight:750}
+.serviceDemo .sd-finance-primary-metrics strong{color:#172033;font-size:clamp(1.1rem,2vw,1.45rem);overflow-wrap:anywhere}
+.serviceDemo .sd-finance-primary-metrics article>span{color:#667085;font-size:.7rem;line-height:1.4}
+.serviceDemo .sd-finance-secondary-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.serviceDemo .sd-finance-secondary-metrics article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #dfe5ec;border-radius:10px;background:#fff}
+.serviceDemo .sd-finance-secondary-metrics article>span{display:grid;gap:3px;color:#344054;font-size:.77rem;font-weight:800}
+.serviceDemo .sd-finance-secondary-metrics small{color:#667085;font-size:.68rem;font-weight:500}
+.serviceDemo .sd-finance-secondary-metrics strong{color:#172033;font-size:.95rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.serviceDemo .sd-finance-position>.sd-admin-help{margin:10px 0 0}
+.serviceDemo .sd-finance-currency{display:grid;gap:12px;padding:15px;border:1px solid #dfe5ec;border-radius:13px;background:#fff}
+.serviceDemo .sd-finance-current-currency{padding:6px 10px;border-radius:8px;background:#e7f7f7;color:#11636a;font-size:.82rem;font-weight:900}
+.serviceDemo .sd-finance-currency .sd-identity-currency-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.serviceDemo .sd-finance-currency .sd-identity-currency-options>button{min-height:58px}
+.serviceDemo .sd-finance-currency>p{margin:0;color:#526075;font-size:.76rem;line-height:1.5}
+.serviceDemo .sd-receipt-profile{display:block;margin:0;padding:0;border:1px solid #dfe5ec;border-radius:12px;background:#fff;color:#172033}
+.serviceDemo .sd-receipt-profile>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none}
+.serviceDemo .sd-receipt-profile>summary::-webkit-details-marker{display:none}
+.serviceDemo .sd-receipt-profile>summary>span{display:grid;gap:4px}
+.serviceDemo .sd-receipt-profile>summary strong{font-size:.85rem}
+.serviceDemo .sd-receipt-profile>summary small{color:#667085;font-size:.72rem}
+.serviceDemo .sd-receipt-profile>summary>b{color:#11636a;font-size:.72rem}
+.serviceDemo .sd-receipt-profile[open]>.sd-admin-help,.serviceDemo .sd-receipt-profile[open]>.sd-form-two,.serviceDemo .sd-receipt-profile[open]>.sd-admin-label{margin-left:15px;margin-right:15px}
+.serviceDemo .sd-receipt-profile[open]>.sd-admin-help{margin-top:0}
+.serviceDemo .sd-receipt-profile[open]>.sd-admin-label{margin-bottom:15px}
+.serviceDemo .sd-expenses-workspace{margin:0;padding:15px;border-color:#dfe5ec;border-radius:13px;background:#fff;color:#172033}
+.serviceDemo .sd-expenses-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.serviceDemo .sd-expenses-heading h3{margin:3px 0 0;font-size:1rem}
+.serviceDemo .sd-expenses-heading p{margin:5px 0 0;font-size:.76rem}
+.serviceDemo .sd-expense-total{display:grid;gap:3px;min-width:130px;padding:9px 11px;border-radius:10px;background:#f1f5f9;text-align:right}
+.serviceDemo .sd-expense-total small,.serviceDemo .sd-expense-total span{color:#667085;font-size:.66rem}
+.serviceDemo .sd-expense-total strong{color:#172033;font-size:1rem;font-variant-numeric:tabular-nums}
+.serviceDemo .sd-expense-boundary{margin:10px 0 14px;padding:9px 11px;border-left:3px solid #00a6ae;border-radius:7px;background:#f1f8f8;font-size:.73rem;line-height:1.45}
+.serviceDemo .sd-expenses-workspace .sd-owner-enhancement-grid{gap:10px}
+.serviceDemo .sd-expenses-workspace .sd-owner-enhancement-grid label,.serviceDemo .sd-expense-attachments label,.serviceDemo .sd-expense-note{color:#344054;font-size:.76rem}
+.serviceDemo .sd-expenses-workspace input,.serviceDemo .sd-expenses-workspace select,.serviceDemo .sd-expenses-workspace textarea{min-height:42px;border-color:#cbd5e1;border-radius:9px;font-size:.84rem}
+.serviceDemo .sd-expense-attachments{display:grid;gap:6px;margin-top:12px}
+.serviceDemo .sd-expense-attachments label{display:grid;gap:6px;font-weight:750}
+.serviceDemo .sd-expense-attachments label span{color:#667085;font-size:.68rem;font-weight:500}
+.serviceDemo .sd-expense-attachments p{margin:0;color:#11636a;font-size:.74rem}
+.serviceDemo .sd-expense-note{display:grid;gap:6px;margin-top:12px;font-weight:750}
+.serviceDemo .sd-expense-error{margin:10px 0;padding:9px 11px;border-radius:8px;background:#fff1f0;color:#9f2d26;font-size:.78rem}
+.serviceDemo .sd-expense-records{margin-top:20px;padding-top:14px;border-top:1px solid #e5eaf0}
+.serviceDemo .sd-expense-records .sd-panel-head{align-items:center}
+.serviceDemo .sd-expense-records .sd-panel-head h3{margin:3px 0;font-size:.95rem}
+.serviceDemo .sd-expense-records .sd-panel-head p{margin:3px 0;font-size:.72rem}
+.serviceDemo .sd-expense-list{display:grid;gap:7px;margin-top:10px}
+.serviceDemo .sd-expense-item{grid-template-columns:44px minmax(0,1fr) auto;padding:9px;border-color:#e1e6ee;border-radius:10px}
+.serviceDemo .sd-expense-item img,.serviceDemo .sd-expense-file{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:#eef2f6;color:#526075;font-size:.58rem;font-weight:850}
+.serviceDemo .sd-expense-item strong{color:#172033;font-size:.8rem}
+.serviceDemo .sd-expense-item small{color:#667085;font-size:.68rem;line-height:1.35;overflow-wrap:anywhere}
+.serviceDemo .sd-expense-item>b{color:#172033;font-size:.8rem;white-space:nowrap}
+.serviceDemo .sd-expense-empty,.serviceDemo .sd-expense-print-note{color:#667085;font-size:.72rem;line-height:1.45}
+.serviceDemo .sd-infrastructure-overview{margin:12px 0;padding:14px}
+.serviceDemo .sd-infrastructure-overview h3{font-size:1rem}
+.serviceDemo .sd-infrastructure-overview>p{font-size:.76rem}
+@media(max-width:760px){
+ .serviceDemo .sd-performance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .serviceDemo .sd-performance-detail-grid{grid-template-columns:1fr}
+ .serviceDemo .sd-finance-primary-metrics{grid-template-columns:1fr}
+ .serviceDemo .sd-finance-secondary-metrics{grid-template-columns:1fr}
+ .serviceDemo .sd-finance-currency .sd-identity-currency-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .serviceDemo .sd-expenses-heading{align-items:stretch;flex-direction:column}
+ .serviceDemo .sd-expense-total{text-align:left}
+}
+@media print{
+ body *{visibility:hidden!important}
+ .sd-receipt[open],.sd-receipt[open] *{visibility:visible!important}
+ .sd-expense-print-area,.sd-expense-print-area *{visibility:visible!important}
+ .sd-expense-print-area{position:absolute;inset:0;padding:18px;background:#fff!important;color:#111!important}
+ .sd-expense-print-area *{color:#111!important}
+ .sd-expense-print-area .sd-small-button{display:none!important}
+}
