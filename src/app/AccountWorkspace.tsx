@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { GoogleAuthProvider, getRedirectResult, linkWithRedirect, signInWithCredential, signInWithRedirect } from "firebase/auth";
+import { GoogleAuthProvider, getRedirectResult, linkWithRedirect, signInWithCredential } from "firebase/auth";
+import { FirebaseError } from "firebase/app";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { getProspecAuth, getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
 import ReceiptDocument, { type ReceiptProfile } from "@/app/ReceiptDocument";
@@ -122,7 +123,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         } catch (redirectError) {
           const code = (redirectError as { code?: string }).code;
           if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use") throw redirectError;
-          const googleCredential = GoogleAuthProvider.credentialFromError(redirectError);
+          const googleCredential = redirectError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(redirectError) : null;
           if (!googleCredential) throw redirectError;
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
           const guestUid = window.sessionStorage.getItem("prospec-google-guest-uid");
@@ -179,7 +180,6 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     setGoogleBusy(true);
     setUploadNotice("");
     try {
-      const auth = getProspecAuth();
       const currentUser = await ensureCustomerAuth();
       if (currentUser.providerData.some(item => item.providerId === "google.com")) {
         await finishGoogleConnection(currentUser, false);
