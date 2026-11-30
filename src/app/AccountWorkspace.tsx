@@ -110,7 +110,6 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           const googleCredential = redirectError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(redirectError) : null;
           if (!googleCredential) throw redirectError;
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
-          const guestUid = window.sessionStorage.getItem("prospec-google-guest-uid");
           const signedIn = await signInWithCredential(auth, googleCredential);
           const googleIdToken = await signedIn.user.getIdToken();
           const response = await fetch("/api/customer/migrate-guest", {
@@ -127,7 +126,6 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         }
         if (credential) {
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
-          const guestUid = window.sessionStorage.getItem("prospec-google-guest-uid");
           const googleIdToken = await credential.user.getIdToken();
           const response = await fetch("/api/customer/migrate-guest", {
             method: "POST",
