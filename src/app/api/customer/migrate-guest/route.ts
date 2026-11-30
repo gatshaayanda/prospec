@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProspecAdminAuth, getProspecAdminDb } from "@/lib/firebase/admin";
+import type { QueryDocumentSnapshot } from "firebase-admin/firestore";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     const db = getProspecAdminDb();
     const googleEmail = google.email.trim().toLowerCase();
-    const candidates = new Map<string, FirebaseFirestore.QueryDocumentSnapshot>();
+    const candidates = new Map<string, QueryDocumentSnapshot>();
     if (guestUid && guestUid !== google.uid) {
       const byGuest = await db.collection("prospecEnquiries").where("customerId", "==", guestUid).get();
       for (const enquiry of byGuest.docs) candidates.set(enquiry.id, enquiry);
@@ -44,8 +45,8 @@ export async function POST(request: NextRequest) {
     for (const enquiry of byEmail.docs) candidates.set(enquiry.id, enquiry);
 
     let migrated = 0;
-    const batches: FirebaseFirestore.QueryDocumentSnapshot[][] = [];
-    let batch: FirebaseFirestore.QueryDocumentSnapshot[] = [];
+    const batches: QueryDocumentSnapshot[][] = [];
+    let batch: QueryDocumentSnapshot[] = [];
     for (const enquiry of candidates.values()) {
       const data = enquiry.data();
       const ownerUid = typeof data.customerId === "string" ? data.customerId : "";
