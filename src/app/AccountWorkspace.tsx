@@ -176,6 +176,12 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         return;
       }
       if (currentUser.isAnonymous) {
+        // Firebase returns to the URL that started the redirect. The account
+        // workspace owns getRedirectResult(), so make sure it is mounted on
+        // return; otherwise the page waits forever for its settled event.
+        const returnUrl = new URL(window.location.href);
+        returnUrl.searchParams.set("view", "account");
+        window.history.replaceState({}, "", returnUrl.toString());
         window.sessionStorage.setItem("prospec-google-redirect-pending", "1");
         const guestIdToken = await currentUser.getIdToken();
         window.sessionStorage.setItem("prospec-google-guest-token", guestIdToken);
