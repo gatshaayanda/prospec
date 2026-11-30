@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["business", "productivity"],
     prefer_related_applications: false,
     icons: [
-      { src: "/prospec-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+      { src: "/prospec-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
     shortcuts: [
       {
         name: "Browse services",
@@ -30,14 +30,14 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: "Account",
         description: "Review your Prospec enquiries",
         url: "/?view=account",
-        icons: [{ src: "/prospec-icon-192.png", sizes: "192x192", type: "image/png" }]
+        icons: [{ src: "/prospec-icon.svg", sizes: "any", type: "image/svg+xml" }]
       },
       {
         name: "Owner Briefcase",
         short_name: "Admin",
         description: "Open the private owner workspace",
         url: "/#admin",
-        icons: [{ src: "/prospec-icon-192.png", sizes: "192x192", type: "image/png" }]
+        icons: [{ src: "/prospec-icon.svg", sizes: "any", type: "image/svg+xml" }]
       }
     ]
   };
