@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { GoogleAuthProvider, getRedirectResult, linkWithRedirect, signInWithCredential } from "firebase/auth";
+import { GoogleAuthProvider, linkWithPopup, signInWithCredential } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { getProspecAuth, getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
@@ -96,74 +96,6 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     if (accountChanged) window.location.reload();
   }, [customerName, email, whatsapp, setCustomerName, setEmail, setWhatsapp]);
 
-  useEffect(() => {
-    let active = true;
-    const auth = getProspecAuth();
-    void (async () => {
-      try {
-        let credential: import("firebase/auth").UserCredential | null = null;
-        try {
-          credential = await getRedirectResult(auth);
-        } catch (redirectError) {
-          const code = (redirectError as { code?: string }).code;
-          if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use") throw redirectError;
-          const googleCredential = redirectError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(redirectError) : null;
-          if (!googleCredential) throw redirectError;
-          const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
-          const signedIn = await signInWithCredential(auth, googleCredential);
-          const googleIdToken = await signedIn.user.getIdToken();
-          const response = await fetch("/api/customer/migrate-guest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
-          });
-          const result = await response.json().catch(() => ({})) as { error?: string };
-          if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous customer requests could not be recovered yet. Keep this device session and try again.");
-          window.sessionStorage.removeItem("prospec-google-guest-token");
-          window.sessionStorage.removeItem("prospec-google-guest-uid");
-          if (active) await finishGoogleConnection(signedIn.user, false);
-          return;
-        }
-        if (credential) {
-          const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
-          const googleIdToken = await credential.user.getIdToken();
-          const response = await fetch("/api/customer/migrate-guest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
-          });
-          const result = await response.json().catch(() => ({})) as { error?: string };
-          if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous customer requests could not be recovered yet. Keep this device session and try again.");
-          window.sessionStorage.removeItem("prospec-google-guest-token");
-          window.sessionStorage.removeItem("prospec-google-guest-uid");
-          if (active) await finishGoogleConnection(credential.user, false);
-        } else if (active && auth.currentUser?.providerData.some(item => item.providerId === "google.com")) {
-          const signedInUser = auth.currentUser;
-          if (!signedInUser) return;
-          const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
-          const googleIdToken = await signedInUser.getIdToken();
-          const response = await fetch("/api/customer/migrate-guest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
-          });
-          const result = await response.json().catch(() => ({})) as { error?: string };
-          if (!response.ok) throw new Error(result.error || "Your previous customer requests are still being recovered. Keep this device session and try again shortly.");
-          window.sessionStorage.removeItem("prospec-google-guest-token");
-          window.sessionStorage.removeItem("prospec-google-guest-uid");
-          await finishGoogleConnection(signedInUser, false);
-        }
-      } catch (error) {
-        if (active) setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your original customer session has been kept; check your connection and try again.");
-      } finally {
-        window.sessionStorage.removeItem("prospec-google-redirect-pending");
-        window.dispatchEvent(new Event("prospec-google-redirect-settled"));
-        if (active) setGoogleBusy(false);
-      }
-    })();
-    return () => { active = false; };
-  }, [finishGoogleConnection]);
-
   async function connectGoogleAccount() {
     if (googleBusy || googleConnected) return;
     setGoogleBusy(true);
@@ -172,38 +104,42 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       const currentUser = await ensureCustomerAuth();
       if (currentUser.providerData.some(item => item.providerId === "google.com")) {
         await finishGoogleConnection(currentUser, false);
-        setGoogleBusy(false);
         return;
       }
-      if (currentUser.isAnonymous) {
-        // Firebase returns to the URL that started the redirect. The account
-        // workspace owns getRedirectResult(), so make sure it is mounted on
-        // return; otherwise the page waits forever for its settled event.
-        const returnUrl = new URL(window.location.href);
-        returnUrl.searchParams.set("view", "account");
-        window.history.replaceState({}, "", returnUrl.toString());
-        window.sessionStorage.setItem("prospec-google-redirect-pending", "1");
-        const guestIdToken = await currentUser.getIdToken();
-        window.sessionStorage.setItem("prospec-google-guest-token", guestIdToken);
-        window.sessionStorage.setItem("prospec-google-guest-uid", currentUser.uid);
-      }
+
+      const guestIdToken = currentUser.isAnonymous ? await currentUser.getIdToken() : "";
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      await linkWithRedirect(currentUser, provider);
+
+      try {
+        // Match the proven BOEMO customer-account flow: link Google to the
+        // existing guest identity in a user-initiated popup, without a page
+        // redirect or a second anonymous session.
+        const linked = await linkWithPopup(currentUser, provider);
+        await finishGoogleConnection(linked.user, false);
+      } catch (linkError) {
+        const code = (linkError as { code?: string }).code;
+        if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use" && code !== "auth/account-exists-with-different-credential") throw linkError;
+        const googleCredential = linkError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(linkError) : null;
+        if (!googleCredential) throw linkError;
+
+        const signedIn = await signInWithCredential(getProspecAuth(), googleCredential);
+        const googleIdToken = await signedIn.user.getIdToken();
+        const response = await fetch("/api/customer/migrate-guest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
+        });
+        const result = await response.json().catch(() => ({})) as { error?: string };
+        if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous customer requests could not be recovered yet. Keep this session and try again.");
+        await finishGoogleConnection(signedIn.user, false);
+      }
     } catch (error) {
-      window.sessionStorage.removeItem("prospec-google-redirect-pending");
-      window.dispatchEvent(new Event("prospec-google-redirect-settled"));
-      window.sessionStorage.removeItem("prospec-google-guest-token");
-      window.sessionStorage.removeItem("prospec-google-guest-uid");
-      setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be started. Check your connection and try again.");
+      setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your customer session has been kept; check your connection and try again.");
+    } finally {
       setGoogleBusy(false);
     }
   }
-
-  const { startUpload, isUploading } = useUploadThing("fileUploader", {
-    onUploadProgress: progress => setUploadProgress(Math.max(0, Math.min(100, Math.round(progress)))),
-    onUploadError: error => { setUploadNotice(error.message || "Upload failed. Your message has not been sent."); setUploadingOrder(null); setUploadProgress(0); },
-  });
 
   function sendMessage(order: WorkspaceOrder, attachment?: AccountAttachment) {
     const messageText = (drafts[order.id] || "").trim();
