@@ -4491,6 +4491,8 @@ h1 em,
 .sd-identity-currency-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sd-identity-currency-options>button{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:64px;padding:10px;border:1px solid #d5dce7;border-radius:10px;background:#fff;color:#172033;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .sd-identity-currency-options>button:hover{border-color:#8795a8;background:#f8faff}
+.sd-identity-currency-options>button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.25)}
+.sd-identity-currency-options>button:disabled:hover{border-color:#d5dce7;background:#fff}
 .sd-identity-currency-options>button.is-selected{border:2px solid var(--studio-accent);padding:9px;background:#f1f5ff;box-shadow:0 0 0 2px color-mix(in srgb,var(--studio-accent) 12%,transparent)}
 .sd-identity-currency-flag{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:#f0f2f6;font-size:1.2rem}
 .sd-identity-currency-details{display:grid;gap:3px;min-width:0}
