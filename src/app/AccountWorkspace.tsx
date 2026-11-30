@@ -180,6 +180,8 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       provider.setCustomParameters({ prompt: "select_account" });
       await linkWithRedirect(currentUser, provider);
     } catch (error) {
+      window.sessionStorage.removeItem("prospec-google-redirect-pending");
+      window.dispatchEvent(new Event("prospec-google-redirect-settled"));
       window.sessionStorage.removeItem("prospec-google-guest-token");
       window.sessionStorage.removeItem("prospec-google-guest-uid");
       setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be started. Check your connection and try again.");
