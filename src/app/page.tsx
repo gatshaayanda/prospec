@@ -7,7 +7,7 @@ import ServiceGuide from "@/app/ServiceGuide";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
 import { useOfflineMediaSource } from "@/app/useOfflineMediaSource";
-import AccountWorkspace, { type AccountMessage } from "@/app/AccountWorkspace";
+import AccountWorkspace, { type AccountMessage, type WorkspaceOrder } from "@/app/AccountWorkspace";
 import RacingWarmup from "@/app/games/racing-warmup";
 import ReceiptDocument from "@/app/ReceiptDocument";
 import AdminMoneyInsights from "@/app/AdminMoneyInsights";
@@ -1469,7 +1469,7 @@ export default function Home() {
     try { window.localStorage.removeItem(getStorageKey(CUSTOMER_SELECTION_KEY)); } catch { /* selection state is already cleared in memory */ }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  async function retryCustomerOrder(order: PreviewOrder) {
+  async function retryCustomerOrder(order: WorkspaceOrder) {
     if (!navigator.onLine || order.syncState !== "failed") return;
     try {
       const customer = await ensureCustomerAuth();
