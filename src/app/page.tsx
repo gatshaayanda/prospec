@@ -797,8 +797,8 @@ export default function Home() {
           const orders = snapshot.docs.map(item => ({ id: item.id, ...item.data(), syncState: item.metadata.hasPendingWrites ? "pending" as const : "synced" as const })) as PreviewOrder[];
           setData(current => {
             const confirmedIds = new Set(orders.map(order => order.id));
-            const failedLocal = current.orders.filter(order => order.syncState === "failed" && !confirmedIds.has(order.id));
-            return { ...current, orders: [...orders, ...failedLocal] };
+            const localPending = current.orders.filter(order => (order.syncState === "pending" || order.syncState === "failed") && !confirmedIds.has(order.id));
+            return { ...current, orders: [...orders, ...localPending] };
           });
         }
         setCloudSyncStatus(!navigator.onLine ? "offline" : snapshot.metadata.hasPendingWrites || snapshot.metadata.fromCache ? "connecting" : "synced");
