@@ -8356,3 +8356,29 @@ h1 em,
  .prospec-special-list-head{flex-direction:column}
  .prospec-special-list-head>b{text-align:left}
 }
+
+
+/* Customer Account: keep editorial updates and live catalogue specials secondary and collapsible. */
+.servicePreview .sd-account-from-prospec{margin:16px 0 12px}
+.servicePreview .sd-account-from-prospec>.sd-account-detail-heading{margin:0 0 8px}
+.servicePreview .sd-account-from-prospec .sd-account-collapsible{margin:8px 0}
+.servicePreview .sd-account-business-update>div{padding:0 13px 13px}
+.servicePreview .sd-account-business-update .sd-kicker{color:#087b82;font-size:.64rem;font-weight:850;letter-spacing:.07em}
+.servicePreview .sd-account-business-update h3{margin:5px 0;color:#20383e;font-size:.96rem}
+.servicePreview .sd-account-business-update p{margin:0;color:#526a70;font-size:.82rem;line-height:1.55;white-space:pre-line}
+.servicePreview .sd-account-special-list{display:grid;gap:8px}
+.servicePreview .sd-account-special-list article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:10px 0;border-top:1px solid #e8eeee}
+.servicePreview .sd-account-special-list article>div:first-child{display:grid;align-content:start;gap:3px;min-width:0}
+.servicePreview .sd-account-special-list article>div:first-child strong{color:#263a40;font-size:.8rem;overflow-wrap:anywhere}
+.servicePreview .sd-account-special-list article>div:first-child small{color:#687a7f;font-size:.68rem}
+.servicePreview .sd-account-special-pricing{display:grid;justify-items:end;gap:2px;white-space:nowrap}
+.servicePreview .sd-account-special-pricing del{color:#78888d;font-size:.68rem}
+.servicePreview .sd-account-special-pricing strong{color:#087b82;font-size:.9rem;font-weight:900}
+.servicePreview .sd-account-special-pricing small{color:#79500c;font-size:.66rem;font-weight:800}
+.servicePreview .sd-account-special-list article>p{grid-column:1/-1;margin:0;color:#687a7f;font-size:.68rem}
+.servicePreview .sd-account-special-list>.sd-account-secondary-action{justify-self:start;margin-top:3px}
+.servicePreview .sd-account-special-note{margin:0;color:#687a7f;font-size:.68rem;line-height:1.45}
+@media(max-width:380px){
+ .servicePreview .sd-account-special-list article{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+ .servicePreview .sd-account-special-pricing strong{font-size:.84rem}
+}
