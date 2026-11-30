@@ -74,3 +74,82 @@ The sole public owner entry is the icon-only 💼 footer control. One access-wor
 - Chrome install CTA must invoke the retained browser-owned `beforeinstallprompt` event directly from the explicit click whenever Chrome supplies it. The early `beforeInteractive` capture must remain active until React has adopted any early event and registered its own listener; register the React listener before setting `__iteration13PwaListenerReady` to avoid dropping an event in the handoff race.
 - The Chrome Install CTA must call the retained event's `prompt()` method directly in the synchronous button-click call stack. Do not route through a timer, effect, synthetic event, or help modal. If Chrome has not supplied `beforeinstallprompt`, do not render the install invitation or a dead Install action. Do not substitute menu instructions or fabricate a native prompt. Chrome alone controls native install eligibility. iOS Safari retains its Share → Add to Home Screen guidance.
 - Preserve the compact branded collapsible card, current responsive placement, embedded-browser handoff, service-worker lifecycle and offline shell.
+
+
+## Current product-owner direction — Storefront & operations pass (30 November 2026)
+
+This is the active next implementation scope. Read this section before continuing this work in a later chat. The product owner approved the following direction; do not reinterpret it as permission for a general redesign.
+
+### Public divisions and catalogue language
+- Keep the four existing divisions and their actual catalogue associations:
+  - Prospec AG → **Branding & Marketing** (brand strategy, advertising, PR, social/content and creative identity).
+  - Prospec Supplies → **Sourcing & Supplies** (local and international procurement/sourcing).
+  - Prospec NFC → **NFC & Digital Business Cards** (NFC tap-to-share and QR digital cards/profiles).
+  - Prospec AG Printing → **Printing & Branded Products** (banners, gazebos, apparel, signage, labels, vehicle branding and print production).
+- Public department filters must use plain-English names. Use each division's real approved logo/mark beside its name only where the asset exists and remains legible at small sizes. Never invent or approximate a division logo. If no approved asset exists, use a restrained, consistent Lucide icon with a visible text label; emoji may be used only where it fits the brand and remains clear. Abbreviations may appear as secondary metadata, never as the only label.
+- Keep Everything as the default filter. Show the selected state clearly and make it easy to return to Everything. Filters must operate on the actual offering division field, not decorative state.
+- The catalogue should explain what a division does without forcing visitors to know internal names. Do not claim services or capabilities that are not supported by the current catalogue or owner-published records.
+
+### Public customer journey
+- The public Store should present a clear sequence: **Browse offerings → Select and enquire → My Account to track progress**.
+- “A clear next step” is positioning copy, not a substitute for a working action. Every primary CTA must navigate to or invoke the relevant real customer journey.
+- “Available offerings” must reflect the current published catalogue. Public cards should make it easy to understand the offering, its division, key details, price or “Quote on request”, availability and next action.
+- Keep the mobile-first storefront compact and engaging. Use purposeful category imagery, approved Prospec media where available, and restrained iconography. Never invent client work, testimonials, product photos, availability, stock, urgency or performance claims.
+- Use short microcopy, visible status feedback, and progressive disclosure for secondary detail. Shimmer/skeleton states are permitted only while real content is loading; provide accessible labels and a reduced-motion alternative. No fake loading, decorative shimmer on static content, or motion that obscures controls.
+- Do not add a long onboarding form or extra steps to the customer request flow. Preserve the existing Google-link/customer identity decisions and guest-to-account continuity already implemented.
+
+### Offerings: owner publishing and public availability
+- Offerings are distinct from announcements. Each offering is a catalogue record with stable identity, division, title, description, media, price mode/value, publication state, availability state, ordering and optional publication window where supported.
+- Build on the existing `prospecPublic/storefront` document and owner-only `/api/admin/workspace` persistence unless code evidence proves a safe reason to extend the model. Preserve existing service IDs, fields and historical customer request snapshots. Existing records must remain visible/editable; do not wipe or reseed the catalogue.
+- Owner controls should support create, edit, save, publish/unpublish or pause, archive/delete only with a clear confirmation, per-offering availability (available / limited / unavailable), and sensible ordering. Keep existing hide/show and CRUD semantics working.
+- Price must support a fixed amount or quotation-based offering. A quote-based item must show “Quote on request”, never P0.00. Do not silently convert currency or change existing stored prices.
+- Public Store shows only offerings eligible for public display. Paused, draft, archived or out-of-window items must not be presented as currently available. Availability is not the same as publication: an unavailable offering may remain visible with an honest unavailable state if that is the chosen owner setting.
+- Existing global storefront availability remains a group-level emergency/operating switch. Add per-offering availability without changing or removing the group-level control.
+
+### Announcements: separate editorial publishing workflow
+- Replace the single-message-only limitation with a collection of announcement records, while retaining a compatibility path for the existing legacy announcement fields until migration/readback is verified.
+- Each announcement should support headline, short body, optional image, status (draft / scheduled / published / paused / archived), start time, expiry time, audience (whole group or one division), ordering and timestamps.
+- Validate date ranges, content length, URLs/media and allowed audience values server-side as well as in the UI. Only published, in-window records for the selected audience may appear publicly.
+- Owner media uploads must continue through the authenticated `adminMediaUploader` UploadThing route. Never use the public uploader for owner content or Firebase Storage.
+- Do not silently discard the existing announcement. Preserve it as a legacy published item or migrate it safely and idempotently; prove readback before retiring compatibility fields.
+
+### Customer request → division → Briefcase lifecycle
+- Keep one shared Prospec customer account and one shared `prospecEnquiries` collection. Each new enquiry must retain a stable customer UID and immutable item snapshots, and include a validated division association for every selected catalogue item.
+- Derive division association from the server's trusted published catalogue record, not a client-supplied division string. For mixed-division enquiries, preserve all division associations and expose the request to each relevant operational context without duplicating the customer enquiry or losing the shared conversation/history.
+- Existing enquiries without a reliable division association must remain accessible in the group-wide owner view. Do not guess their division or silently hide them. Provide an explicit “Unassigned / legacy” context until safely classified.
+- The owner Briefcase must show real records read from the same source as the customer account. Customer status, quote, messages and permitted updates must reflect the same enquiry. Keep customer reads UID-scoped and owner mutations behind the HttpOnly owner session/server API.
+- Verify customer create → server validation → Firestore persistence → owner queue visibility → owner response/status/quote → customer account readback. Do not claim end-to-end completion based only on the existence of API routes or listeners.
+- Division selection in the Briefcase must not imply that separate division-specific queues, staff accounts, finance ledgers or authorization roles exist unless those are actually implemented and tested. Keep owner-wide oversight and make division filters transparent.
+
+### Implementation sequence and protection boundary
+1. Inspect current code and current data shapes before each schema change. Confirm latest main and avoid overwriting concurrent work.
+2. Update this AGENTS.md and the project work log/checklist as implementation progresses.
+3. Implement plain-language division filters and public next-step/catalogue presentation.
+4. Implement backwards-compatible offering publication/per-item availability.
+5. Implement backwards-compatible multi-announcement publishing.
+6. Verify and complete the shared enquiry lifecycle and division attribution, including legacy records.
+7. Run lint and the production build/identity/offline/typography checks. Review the actual CI result.
+8. Perform end-to-end browser QA at mobile and desktop sizes, including owner auth, customer account, publishing/readback, media, offline and PWA smoke checks. Do not change protected PWA or chatbot mechanics.
+9. Push the reviewed result to main only after the checks are green or after explicitly documenting a proven external blocker. A push is not a deployment.
+
+### Research-informed interaction rules
+- Prefer recognition over recall: plain-language labels, text alongside icons, visible selected states and clear next actions.
+- Use visual marks for genuinely distinct divisions, but never rely on an icon/emoji alone to explain a service category.
+- Use progressive disclosure: keep the common action visible; put specialist scheduling/audience/advanced settings behind a clearly labelled “More options” disclosure.
+- Keep public filters and results count/context visible. Do not hide selected filters or make the visitor infer why the catalogue changed.
+- Use concise, human language and compact layouts. Avoid long forms, excess cards, ornamental UI, false urgency, misleading stock states and decorative motion.
+- Use skeleton/shimmer only for real asynchronous loading. Honour `prefers-reduced-motion`, retain focus visibility, provide accessible names and keep touch targets usable.
+- Relevant reference principles: Nielsen Norman Group recognition rather than recall and progressive disclosure; Baymard product-list/filtering usability and visual filters. Apply principles, not copied layouts.
+
+### Acceptance checkpoint — do not mark complete without evidence
+- [ ] Division names are plain-English, correct and visibly paired with approved logos or appropriate labelled icons.
+- [ ] Everything/default and all four filters return the correct real catalogue records.
+- [ ] Public next-step CTA reaches the actual request/account flow.
+- [ ] Owner creates/edits/publishes/pauses an offering; public listener reflects saved data after server readback.
+- [ ] Per-offering availability is visible and independent of group-wide availability.
+- [ ] Quote-based offerings never display a zero price.
+- [ ] Owner creates/schedules/pauses/archives announcements; public visibility respects status, time window and audience.
+- [ ] Existing legacy offerings, announcement and customer enquiries survive migration/compatibility.
+- [ ] Customer enquiry is visible to owner in the correct division context and customer sees owner updates.
+- [ ] Customer ownership, owner session, UploadThing authorization, offline behaviour, PWA installation and chatbot protections remain intact.
+- [ ] Lint/build/verification and real mobile/desktop functional/visual QA are recorded separately.

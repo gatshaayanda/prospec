@@ -35,8 +35,8 @@ export const prospecCatalogue: ProspecCatalogueItem[] = [
   {id:"print-kit-design-catalogue",name:"Football kit design catalogue",industry:"Prospec AG Printing",price:0,description:"Ask us for the available design catalogue and a tailored quotation.",media:"",mediaType:"image",active:true,custom:true}
 ];
 export const prospecDivisions = [
- {name:"Prospec AG",subtitle:"Marketing & Advertising",detail:"Strategy, campaigns, PR, branding and content.",marker:"AG"},
- {name:"Prospec Supplies",subtitle:"Procurement & Sourcing",detail:"Local and international sourcing, without the guesswork.",marker:"SUP"},
- {name:"Prospec NFC",subtitle:"Digital Identity",detail:"NFC and QR business cards. Tap Share & Go.",marker:"NFC"},
- {name:"Prospec AG Printing",subtitle:"Print & Branded Products",detail:"Large format, sublimation, heatpress, signage and more.",marker:"PRINT"}
+ {name:"Prospec AG",subtitle:"Marketing & Advertising",publicLabel:"Branding & Marketing",detail:"Brand strategy, campaigns, PR, advertising and content.",icon:"megaphone",marker:"AG"},
+ {name:"Prospec Supplies",subtitle:"Procurement & Sourcing",publicLabel:"Sourcing & Supplies",detail:"Local and international product sourcing and procurement.",icon:"package-search",marker:"SUP"},
+ {name:"Prospec NFC",subtitle:"Digital Identity",publicLabel:"NFC & Digital Business Cards",detail:"Tap-to-share NFC cards and QR digital business profiles.",icon:"contact-round",marker:"NFC"},
+ {name:"Prospec AG Printing",subtitle:"Print & Branded Products",publicLabel:"Printing & Branded Products",detail:"Banners, gazebos, apparel, signage, labels and print production.",icon:"printer",marker:"PRINT"}
 ] as const;

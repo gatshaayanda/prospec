@@ -8135,3 +8135,34 @@ h1 em,
   .serviceDemo .sd-admin .sd-division-rail>button.is-selected{padding:8px 9px}
   .serviceDemo .sd-admin .sd-division-scope{font-size:12px}
 }
+
+
+/* Public Prospec department filters: readable labels with recognition cues. */
+.servicePreview .prospec-store-tools .prospec-division-filters button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  white-space:normal;text-align:left;line-height:1.2;
+}
+.servicePreview .prospec-division-filter-icon{
+  display:inline-grid;place-items:center;flex:0 0 17px;width:17px;height:17px;
+  color:currentColor;
+}
+.servicePreview .prospec-division-filter-icon svg{display:block}
+.servicePreview .prospec-store-tools .prospec-division-filters button>span:last-child{max-width:19ch}
+.servicePreview .prospec-next-step-copy{
+  margin:5px 0 8px;color:#d1dddf;font-size:.82rem;line-height:1.45;
+}
+@media(max-width:620px){
+  .servicePreview .prospec-store-tools .prospec-division-filters{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+  }
+  .servicePreview .prospec-store-tools .prospec-division-filters button,
+  .servicePreview .prospec-store-tools .prospec-division-filters button:first-child{
+    grid-column:auto;justify-content:flex-start;min-width:0;min-height:44px;
+    padding:8px 9px;font-size:13px;
+  }
+  .servicePreview .prospec-store-tools .prospec-division-filters button:first-child{grid-column:1/-1}
+  .servicePreview .prospec-next-step-copy{font-size:.84rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .servicePreview .prospec-store-tools .prospec-division-filters button{transition:none!important}
+}

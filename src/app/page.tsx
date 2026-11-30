@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Megaphone, PackageSearch, ContactRound, Printer } from "lucide-react";
 import { prospecCatalogue, prospecDivisions } from "@/lib/prospec-catalogue";
 import ServiceGuide from "@/app/ServiceGuide";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
@@ -15,7 +16,7 @@ import { collection, doc, getDoc, onSnapshot, orderBy, query, setDoc, where } fr
 import { getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
 
 type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
-type PreviewOrder = { id: string; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; custom?: boolean }[]; quoteRequired?: boolean; price: number; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
+type PreviewOrder = { id: string; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; custom?: boolean; industry?: string }[]; quoteRequired?: boolean; price: number; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
 type PreviewEvent = { id: string; kind: "visit" | "service" | "account" | "request" | "completed" | "payment" | "reward" | "owner-action" | "shift-start" | "shift-end" | "session-expired"; label: string; at: string; test?: boolean };
 type DiscountClaim = { id: string; email: string; code: string; amount: number; lapTime: number; createdAt: string; status: "Available" | "Redeemed" };
 type JourneyEvent = { id: string; event: string; screen: string; at: string; sessionId: string; serviceId?: string; serviceName?: string; orderId?: string; source: "page" | "guide" };
@@ -176,15 +177,17 @@ const accentText = (hex: string) => {
 };
 function StoreAnnouncementSlot({ active, message, image, preview = false }: { active: boolean; message: string; image?: string; preview?: boolean }) {
   const imageSource = useOfflineMediaSource(image || "");
-  if (!active) return <h2 className="sd-store-availability-heading">Available offerings</h2>;
-  return <aside className={"sd-store-announcement" + (preview ? " is-preview" : "")} aria-label="Business announcement">
-    <span className="sd-store-announcement-mark" aria-hidden="true">📣</span>
-    <div className="sd-store-announcement-copy">
-      <span className="sd-store-announcement-label">BUSINESS UPDATE</span>
-      {message.trim() && <p>{message.trim()}</p>}
-    </div>
-    {image && <img className="sd-announcement-thumb" src={imageSource} alt={message.trim() || "Business announcement"} loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
-  </aside>;
+  return <>
+    <h2 className="sd-store-availability-heading">Available offerings</h2>
+    {active && <aside className={"sd-store-announcement" + (preview ? " is-preview" : "")} aria-label="Business announcement">
+      <span className="sd-store-announcement-mark" aria-hidden="true">📣</span>
+      <div className="sd-store-announcement-copy">
+        <span className="sd-store-announcement-label">BUSINESS UPDATE</span>
+        {message.trim() && <p>{message.trim()}</p>}
+      </div>
+      {image && <img className="sd-announcement-thumb" src={imageSource} alt={message.trim() || "Business announcement"} loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+    </aside>}
+  </>;
 }
 
 function StoreMediaImage({ src, alt }: { src: string; alt: string }) {
@@ -465,6 +468,52 @@ export default function Home() {
     }, 350);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [ownerCloudReady, adminUnlocked, growthUnlocked, view, selectedDivision, data.services, data.availability, data.announcement, data.announcementActive, data.announcementImage, data.rewardActive, data.rewardTitle, data.rewardDescription, data.rewardImage, data.discountAmount, data.receiptProfile]);
+
+  // Owner authentication is an HttpOnly server session, not a Firebase client
+  // owner identity. Refresh through the protected API so customer requests from
+  // other devices appear in an already-open Briefcase without widening Firestore reads.
+  useEffect(() => {
+    if (!ownerCloudReady || !adminUnlocked || view !== "admin") return;
+    let active = true;
+    let refreshing = false;
+    const refreshEnquiries = async () => {
+      if (refreshing || !navigator.onLine) return;
+      refreshing = true;
+      try {
+        const response = await fetch("/api/admin/workspace", { credentials: "same-origin", cache: "no-store" });
+        if (!response.ok) throw new Error("Workspace refresh failed.");
+        const payload = await response.json() as { enquiries?: PreviewOrder[] };
+        if (!active || !Array.isArray(payload.enquiries)) return;
+        setData(current => {
+          const incoming = payload.enquiries || [];
+          const incomingIds = new Set(incoming.map(order => order.id));
+          const merged = incoming.map(remote => {
+            const local = current.orders.find(order => order.id === remote.id);
+            const lastSynced = syncedOwnerOrdersRef.current[remote.id];
+            if (local && lastSynced && JSON.stringify(local) !== lastSynced) return local;
+            syncedOwnerOrdersRef.current[remote.id] = JSON.stringify(remote);
+            return remote;
+          });
+          current.orders.forEach(local => {
+            if (!incomingIds.has(local.id) && !syncedOwnerOrdersRef.current[local.id]) merged.push(local);
+          });
+          return { ...current, orders: merged };
+        });
+        setOwnerCloudError(false);
+      } catch {
+        if (active) setOwnerCloudError(true);
+      } finally {
+        refreshing = false;
+      }
+    };
+    const interval = window.setInterval(() => { void refreshEnquiries(); }, 30000);
+    window.addEventListener("focus", refreshEnquiries);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshEnquiries);
+    };
+  }, [ownerCloudReady, adminUnlocked, view]);
 
   useEffect(() => {
     if (!ownerCloudReady || !adminUnlocked || view !== "admin") return;
@@ -1173,6 +1222,8 @@ export default function Home() {
 
   const divisionServices = useMemo(() => selectedDivision === "All" ? data.services : data.services.filter(service => service.industry === selectedDivision), [data.services, selectedDivision]);
   const divisionOrders = useMemo(() => selectedDivision === "All" ? data.orders : data.orders.filter(order => {
+    const snapshotDivisions = (order.serviceItems || []).map(item => item.industry).filter((industry): industry is string => typeof industry === "string" && Boolean(industry.trim()));
+    if (snapshotDivisions.length) return snapshotDivisions.includes(selectedDivision);
     const serviceIds = [order.serviceId, ...(order.serviceItems || []).map(item => item.id)].filter(Boolean);
     const serviceNames = [order.serviceName, ...(order.serviceItems || []).map(item => item.name)].map(name => name.trim().toLowerCase());
     return data.services.some(service => service.industry === selectedDivision && (serviceIds.includes(service.id) || serviceNames.includes(service.name.trim().toLowerCase())));
@@ -1392,7 +1443,7 @@ export default function Home() {
     if (dueDate < localDate()) { setNotice("Choose today or a future date for your requested timeline."); return; }
     const createdAt = new Date().toISOString();
     const id = "PR-" + Date.now().toString(36).toUpperCase();
-    const order: PreviewOrder = { id, receiptNo: "REQ-" + createdAt.slice(0, 10).replaceAll("-", "") + "-" + id.slice(-5), serviceId: selectedServices[0].id, serviceName: selectedServices.map(service => service.name).join(" + "), serviceItems: selectedServices.map(({id,name,price,custom}) => ({id,name,price,custom:Boolean(custom || price <= 0)})), quoteRequired: selectedServices.some(service => Boolean(service.custom || service.price <= 0)), price: Math.max(0, servicesTotal - discountAmount), ...(discountAmount ? { originalPrice: servicesTotal, discountAmount, discountCode: claim!.code } : {}), dueDate, customerName: customerName.trim(), email: email.trim(), whatsapp: whatsapp.trim(), notificationOptIn, brief: brief.trim(), status: "New request", createdAt, paymentStatus: "Unpaid", paidAmount: 0 };
+    const order: PreviewOrder = { id, receiptNo: "REQ-" + createdAt.slice(0, 10).replaceAll("-", "") + "-" + id.slice(-5), serviceId: selectedServices[0].id, serviceName: selectedServices.map(service => service.name).join(" + "), serviceItems: selectedServices.map(({id,name,price,custom,industry}) => ({id,name,price,custom:Boolean(custom || price <= 0),industry:industry || ""})), quoteRequired: selectedServices.some(service => Boolean(service.custom || service.price <= 0)), price: Math.max(0, servicesTotal - discountAmount), ...(discountAmount ? { originalPrice: servicesTotal, discountAmount, discountCode: claim!.code } : {}), dueDate, customerName: customerName.trim(), email: email.trim(), whatsapp: whatsapp.trim(), notificationOptIn, brief: brief.trim(), status: "New request", createdAt, paymentStatus: "Unpaid", paidAmount: 0 };
     try {
       order.customerId = customer.uid;
       order.email = customerEmail;
@@ -1630,11 +1681,11 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
           <label className="prospec-store-search"><span aria-hidden="true">⌕</span><input type="search" value={storeSearch} onChange={event=>setStoreSearch(event.target.value)} placeholder="Search products and services" aria-label="Search products and services"/>{storeSearch&&<button type="button" onClick={()=>setStoreSearch("")} aria-label="Clear search">×</button>}</label>
           <div className="prospec-division-filters" role="group" aria-label="Filter catalogue by department">
             <button type="button" aria-pressed={catalogueDivision==="All"} onClick={()=>setCatalogueDivision("All")}>Everything</button>
-            {prospecDivisions.map(item=><button key={item.name} type="button" aria-pressed={catalogueDivision===item.name} onClick={()=>setCatalogueDivision(item.name)}>{item.marker}</button>)}
+            {prospecDivisions.map(item=><button key={item.name} type="button" aria-pressed={catalogueDivision===item.name} onClick={()=>setCatalogueDivision(item.name)}><span className="prospec-division-filter-icon" aria-hidden="true">{item.icon==="megaphone"?<Megaphone size={15}/>:item.icon==="package-search"?<PackageSearch size={15}/>:item.icon==="contact-round"?<ContactRound size={15}/>:<Printer size={15}/>}</span><span>{item.publicLabel}</span></button>)}
           </div>
         </div>
         <div className="sd-storefront-bar prospec-store-status">
-          <div className="sd-storefront-title"><div><span className="sd-kicker">A CLEAR NEXT STEP</span><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage}/></div></div>
+          <div className="sd-storefront-title"><div><span className="sd-kicker">A CLEAR NEXT STEP</span><p className="prospec-next-step-copy">Browse what we offer. Choose what you need. Track your enquiry in My Account.</p><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage}/></div></div>
           <div className="sd-storefront-signals"><span className={"sd-store-availability is-"+(data.availability || "available")}><i aria-hidden="true"/>{data.availability==="limited"?"Limited availability":data.availability==="unavailable"?"Temporarily unavailable":"Taking requests"}</span></div>
         </div>
         <div className={"sd-service-grid sd-store-grid prospec-product-grid "+(visibleServices.length===1?"has-featured-item":visibleServices.length>4?"has-catalogue":"has-small-catalogue")}>
