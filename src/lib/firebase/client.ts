@@ -41,7 +41,14 @@ export function ensureCustomerAuth(): Promise<User> {
   if (auth.currentUser) return Promise.resolve(auth.currentUser);
   if (!customerAuthPromise) {
     customerAuthPromise = (async () => {
+      // Firebase restores the persisted user asynchronously after a full-page
+      // Google redirect. Never create a fresh anonymous identity until that
+      // restoration has settled, or the customer listener can attach to the
+      // wrong UID and show an empty account.
+      await auth.authStateReady();
+      if (auth.currentUser) return auth.currentUser;
       await setPersistence(auth, browserLocalPersistence);
+      if (auth.currentUser) return auth.currentUser;
       const result = await signInAnonymously(auth);
       return result.user;
     })().catch(error => {
