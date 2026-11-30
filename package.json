@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run verify:identity && npm run verify:offline && npm run verify:typography && next build",
+    "build": "npm run verify:identity && npm run verify:offline && npm run verify:typography && npm run verify:availability && next build",
     "start": "next start",
     "lint": "eslint .",
     "verify:identity": "node scripts/verify-identity.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
-    "verify:typography": "node scripts/verify-typography.mjs"
+    "verify:typography": "node scripts/verify-typography.mjs",
+    "verify:availability": "node scripts/verify-availability.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^1.5.0",

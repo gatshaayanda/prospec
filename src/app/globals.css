@@ -8166,3 +8166,29 @@ h1 em,
 @media(prefers-reduced-motion:reduce){
   .servicePreview .prospec-store-tools .prospec-division-filters button{transition:none!important}
 }
+
+
+/* Shared availability status colours: keep Store and customer Account in sync. */
+.serviceDemo .sd-store-availability.is-available{
+  border-color:#9bcfb8;background:#e8f6ef;color:#155d43;
+}
+.serviceDemo .sd-store-availability.is-available i{
+  background:#16866a;box-shadow:0 0 0 3px #16866a24;
+}
+.serviceDemo .sd-store-availability.is-limited{
+  border-color:#e5bd69;background:#fff3d7;color:#79500c;
+}
+.serviceDemo .sd-store-availability.is-limited i{
+  background:#a66a12;box-shadow:0 0 0 3px #a66a1226;
+}
+.serviceDemo .sd-store-availability.is-unavailable{
+  border-color:#e8aaa5;background:#ffeded;color:#992f29;
+}
+.serviceDemo .sd-store-availability.is-unavailable i{
+  background:#b42318;box-shadow:0 0 0 3px #b4231826;
+}
+.serviceDemo .sd-account-compact .sd-availability{
+  border-color:color-mix(in srgb,var(--availability-color) 48%,#dce2eb);
+  background:color-mix(in srgb,var(--availability-color) 15%,#fff);
+  color:color-mix(in srgb,var(--availability-color) 84%,#172033);
+}
