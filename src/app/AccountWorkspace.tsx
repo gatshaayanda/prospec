@@ -141,6 +141,11 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     }
   }
 
+  const { startUpload, isUploading } = useUploadThing("fileUploader", {
+    onUploadProgress: progress => setUploadProgress(Math.max(0, Math.min(100, Math.round(progress)))),
+    onUploadError: error => { setUploadNotice(error.message || "Upload failed. Your message has not been sent."); setUploadingOrder(null); setUploadProgress(0); },
+  });
+
   function sendMessage(order: WorkspaceOrder, attachment?: AccountAttachment) {
     const messageText = (drafts[order.id] || "").trim();
     if (!messageText && !attachment) { setUploadNotice("Write a message or attach a file before sending."); return; }
