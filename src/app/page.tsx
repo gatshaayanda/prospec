@@ -177,15 +177,17 @@ const accentText = (hex: string) => {
 };
 function StoreAnnouncementSlot({ active, message, image, preview = false }: { active: boolean; message: string; image?: string; preview?: boolean }) {
   const imageSource = useOfflineMediaSource(image || "");
-  if (!active) return <h2 className="sd-store-availability-heading">Available offerings</h2>;
-  return <aside className={"sd-store-announcement" + (preview ? " is-preview" : "")} aria-label="Business announcement">
-    <span className="sd-store-announcement-mark" aria-hidden="true">📣</span>
-    <div className="sd-store-announcement-copy">
-      <span className="sd-store-announcement-label">BUSINESS UPDATE</span>
-      {message.trim() && <p>{message.trim()}</p>}
-    </div>
-    {image && <img className="sd-announcement-thumb" src={imageSource} alt={message.trim() || "Business announcement"} loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
-  </aside>;
+  return <>
+    <h2 className="sd-store-availability-heading">Available offerings</h2>
+    {active && <aside className={"sd-store-announcement" + (preview ? " is-preview" : "")} aria-label="Business announcement">
+      <span className="sd-store-announcement-mark" aria-hidden="true">📣</span>
+      <div className="sd-store-announcement-copy">
+        <span className="sd-store-announcement-label">BUSINESS UPDATE</span>
+        {message.trim() && <p>{message.trim()}</p>}
+      </div>
+      {image && <img className="sd-announcement-thumb" src={imageSource} alt={message.trim() || "Business announcement"} loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+    </aside>}
+  </>;
 }
 
 function StoreMediaImage({ src, alt }: { src: string; alt: string }) {
