@@ -798,7 +798,7 @@ export default function Home() {
           setData(current => {
             const confirmedIds = new Set(orders.map(order => order.id));
             const localPending = current.orders.filter(order => (order.syncState === "pending" || order.syncState === "failed") && !confirmedIds.has(order.id));
-            return { ...current, orders: [...orders, ...localPending] };
+            return { ...current, orders: [...orders, ...localPending].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) };
           });
         }
         setCloudSyncStatus(!navigator.onLine ? "offline" : snapshot.metadata.hasPendingWrites || snapshot.metadata.fromCache ? "connecting" : "synced");
