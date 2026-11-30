@@ -158,7 +158,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     if (!messageText && !attachment) { setUploadNotice("Write a message or attach a file before sending."); return; }
     const message: AccountMessage = { id: "MSG-" + Date.now().toString(36), from: "customer", text: messageText, createdAt: new Date().toISOString(), ...(attachment ? { attachment } : {}) };
     void ensureCustomerAuth().then(() => updateDoc(doc(getProspecDb(), "prospecEnquiries", order.id), { messages: arrayUnion(message), updatedAt: message.createdAt })).catch(() => setUploadNotice("This message could not sync. Reconnect and try again."));
-    onUpdateOrder(order.id, current => ({ ...current, messages: [...(current.messages || []), message] }), "Message added to your Prospec request. It will sync when you are online.");
+    onUpdateOrder(order.id, current => ({ ...current, syncState: "pending", messages: [...(current.messages || []), message] }), "Message added to your Prospec request. It will sync when you are online.");
     setDrafts(current => ({ ...current, [order.id]: "" }));
     setUploadNotice("Message added to your Prospec request. It will sync when you are online.");
     setOpenThread(order.id);
