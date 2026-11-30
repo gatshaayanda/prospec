@@ -145,10 +145,12 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           window.sessionStorage.removeItem("prospec-google-guest-token");
           window.sessionStorage.removeItem("prospec-google-guest-uid");
           if (active) await finishGoogleConnection(credential.user, false);
-        } else if (auth.currentUser?.providerData.some(item => item.providerId === "google.com") && active) {
+        } else if (active && auth.currentUser?.providerData.some(item => item.providerId === "google.com")) {
+          const signedInUser = auth.currentUser;
+          if (!signedInUser) return;
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
           if (guestIdToken) {
-            const googleIdToken = await auth.currentUser.getIdToken();
+            const googleIdToken = await signedInUser.getIdToken();
             const response = await fetch("/api/customer/migrate-guest", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -158,7 +160,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
             if (!response.ok) throw new Error(result.error || "Your previous customer requests are still being recovered. Keep this device session and try again shortly.");
             window.sessionStorage.removeItem("prospec-google-guest-token");
             window.sessionStorage.removeItem("prospec-google-guest-uid");
-            await finishGoogleConnection(auth.currentUser, false);
+            await finishGoogleConnection(signedInUser, false);
           } else {
             setGoogleConnected(true);
           }
