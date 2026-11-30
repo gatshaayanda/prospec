@@ -26,7 +26,7 @@ if (!layout.includes('title:{default:"Prospec Group | Pitbulls of Branding"')) f
 if (!layout.includes('appleWebApp:{capable:true,title:"Prospec"')) failures.push("layout: Apple web app title missing");
 if (!fs.existsSync(path.join(root,"public/prospec-icon.svg"))) failures.push("Prospec icon asset missing");
 if (!fs.existsSync(path.join(root,"public/prospec-wordmark.svg"))) failures.push("Prospec wordmark asset missing");
-if (!sw.includes('const CACHE_VERSION = "prospec-shell-v1"')) failures.push("service worker: Prospec shell cache namespace missing");
+if (!sw.includes('const CACHE_VERSION = "prospec-shell-v2"')) failures.push("service worker: Prospec shell cache namespace missing");
 if (!sw.includes('const MEDIA_CACHE = "prospec-media-v1"')) failures.push("service worker: Prospec media cache namespace missing");
 if (!sw.includes("/prospec-icon.svg")) failures.push("service worker: Prospec icon missing from app shell");
 if (!sw.includes("/iphone-install") || !sw.includes("/iphone-install.svg")) failures.push("service worker: iPhone installation guide missing from app shell");
