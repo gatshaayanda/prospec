@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { GoogleAuthProvider, linkWithPopup, signInWithCredential } from "firebase/auth";
+import { GoogleAuthProvider, linkWithPopup, onAuthStateChanged, signInWithCredential } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { getProspecAuth, getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
@@ -63,6 +63,9 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
   const [googleConnected, setGoogleConnected] = useState(false);
   const money = (amount: number) => new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
   useEffect(() => { const timer = window.setInterval(() => setClockNow(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => onAuthStateChanged(getProspecAuth(), user => {
+    setGoogleConnected(Boolean(user && !user.isAnonymous && user.providerData.some(item => item.providerId === "google.com")));
+  }), []);
   const normalizedEmail = email.trim().toLowerCase();
   const filteredOrders = useMemo(() => orders.filter(order => order.customerId ? order.customerId === customerUid : Boolean(normalizedEmail) && order.email.trim().toLowerCase() === normalizedEmail), [orders, customerUid, normalizedEmail]);
   const matchingRewards = useMemo(() => normalizedEmail ? discountClaims.filter(claim => claim.email.trim().toLowerCase() === normalizedEmail) : [], [discountClaims, normalizedEmail]);
@@ -195,16 +198,16 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Synced with Prospec" : syncStatus === "offline" ? "Offline · saved on device" : syncStatus === "connecting" ? "Connecting account…" : "Sync needs attention"}</span>
     </header>
 
-    <div className="sd-google-account-row">
+    {!googleConnected && <div className="sd-google-account-row">
       <div><strong>{googleConnected ? "Google account connected" : "Keep your account with you"}</strong><small>{googleConnected ? "Your saved contact details can follow you to another device." : "Sign in once to recover your customer details and requests on another device."}</small></div>
       <button type="button" className="sd-google-account-button" onClick={connectGoogleAccount} disabled={googleBusy}>
         <svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.6 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.25 5.47-4.72 7.16l7.62 5.91c4.45-4.11 7.18-10.16 7.18-17.54Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.91l-7.62-5.91c-2.12 1.43-4.84 2.27-8.28 2.27-6.26 0-11.57-4.1-13.47-9.72l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
         {googleBusy ? "Restoring…" : googleConnected ? "Restore request history" : "Continue with Google"}
       </button>
-    </div>
+    </div>}
 
     <div className="sd-account-compact-intro">
-      <div><span className="sd-kicker">YOUR SPACE WITH {businessName.toUpperCase()}</span><h1>Dumela, {customerGreeting}.</h1><p>Your Prospec enquiries, in one place.</p></div>
+      <div><span className="sd-kicker">YOUR SPACE WITH {businessName.toUpperCase()}</span><h1>Dumela, {customerGreeting}.</h1><p>{currentOrder ? "Your requests and conversations with Prospec, in one place." : "Your Prospec enquiries, in one place."}</p></div>
       <button className="sd-account-store-link" onClick={onBrowse}>← Store</button>
     </div>
 
@@ -279,6 +282,6 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     {googleConnected && normalizedEmail && <p className="sd-account-verified-email">Google account · {email}</p>}
 
     {children && <details className="sd-account-collapsible sd-account-optional-feature"><summary><span>Optional rewards experience</span><b>Explore</b></summary><div>{children}</div></details>}
-    <p className="sd-account-boundary">{googleConnected ? "Your Google-linked customer identity can be used to recover this account on another device." : "Guest access remains linked to this device until you connect Google sign-in."} Firestore keeps an offline cache and syncs supported request and message changes when you are back online; attachments need internet.</p>
+    <p className="sd-account-boundary">{googleConnected ? "Your Google account is connected. Your requests and conversations can be recovered when you sign in on another device." : currentOrder ? "Your request and messages are saved on this device. Connect Google to recover them on another device." : "Your guest account is saved on this device. Connect Google to recover your details on another device."} Firestore keeps an offline cache and syncs supported request and message changes when you are back online; attachments need internet.</p>
   </section>;
 }
