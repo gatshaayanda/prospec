@@ -140,3 +140,36 @@ Status: requirement documented; implementation not started.
 | Currency mismatch | Identified; default currency confirmation and correction pending |
 | Division-aware Briefcase | Requested and documented; not implemented |
 | Header/chat/footer placement | Preserve current approved constraints; do not broaden changes |
+
+
+## Storefront & operations pass — 30 November 2026
+
+Product-owner approved direction is recorded in `AGENTS.md` under **Current product-owner direction — Storefront & operations pass**. Work is being delivered in a protected feature branch before merge.
+
+### Implemented in the current feature branch (not yet CI/QA approved)
+- Public division filters now use plain-English labels: Branding & Marketing, Sourcing & Supplies, NFC & Digital Business Cards, and Printing & Branded Products.
+- The current repository contains no approved individual division logo assets. The filters therefore use restrained Lucide category icons paired with full text labels; no logos were invented.
+- Mobile filter layout is adjusted for readable two-column labels, with Everything spanning the full row. Selected state remains exposed through `aria-pressed`.
+- The public Store now explains the journey: browse offerings, choose what is needed, and track the enquiry in My Account.
+- “Available offerings” remains visible even when an announcement is active; the announcement no longer replaces the catalogue heading.
+- New enquiry item snapshots now retain their division label. The Briefcase division filter uses that snapshot first, while retaining the existing lookup fallback for older enquiries.
+- The owner Briefcase now refreshes enquiries from the protected workspace API on window focus and every 30 seconds while online. This addresses the verified code gap: owner data was fetched on Briefcase entry but had no refresh path while the workspace remained open. The refresh preserves local owner edits still awaiting API confirmation and does not broaden Firestore client read permissions.
+
+### Still pending — do not describe as implemented
+- Per-offering availability, distinct from the existing group-wide Store availability.
+- Individual offering publication lifecycle (draft / publish / pause / archive, scheduling and expiry) with backward-compatible records.
+- Multi-announcement CRUD and publication lifecycle (draft / scheduled / published / paused / archived, start/expiry, group/division audience and history). The current legacy single-announcement fields must remain available until migration is verified.
+- Full end-to-end browser verification of customer request creation, cross-device Briefcase refresh, division attribution, owner updates and customer Account readback.
+- Mobile and desktop screenshot review, real media publishing checks, offline/PWA/chatbot regression smoke tests.
+- CI lint/build result and merge to main.
+
+### QA focus for this pass
+1. Open the Store on a narrow mobile viewport. Confirm all four division labels are readable, icons are secondary cues, and Everything is the default.
+2. Select each division and confirm the catalogue count and actual cards change correctly.
+3. Confirm the “A CLEAR NEXT STEP” copy and “Available offerings” heading remain visible when an announcement is active.
+4. Submit a test enquiry from a customer session on a second browser/device while the owner Briefcase is already open. Confirm it appears after focus or within 30 seconds without re-login.
+5. Change division context and confirm the new enquiry appears under every division represented in its selected item snapshots. Existing enquiries without snapshots must still appear in All divisions and use the existing legacy lookup where possible.
+6. Change status/reply as owner and confirm the customer sees the same record in their Account.
+7. Repeat offline/PWA install and chatbot smoke checks; no code in those protected flows was intentionally changed.
+
+Branch status at this checkpoint: feature implementation in progress; no production deployment or live-device QA claimed.
