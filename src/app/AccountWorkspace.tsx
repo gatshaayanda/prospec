@@ -116,7 +116,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     const auth = getProspecAuth();
     void (async () => {
       try {
-        let credential;
+        let credential: import("firebase/auth").UserCredential | null = null;
         try {
           credential = await getRedirectResult(auth);
         } catch (redirectError) {
@@ -145,6 +145,18 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         }
         if (credential) {
           const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
+          const guestUid = window.sessionStorage.getItem("prospec-google-guest-uid");
+          const accountChanged = Boolean(guestIdToken && guestUid && credential.user.uid !== guestUid);
+          if (accountChanged && guestIdToken) {
+            const googleIdToken = await credential.user.getIdToken();
+            const response = await fetch("/api/customer/migrate-guest", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ guestIdToken, googleIdToken }),
+            });
+            const result = await response.json().catch(() => ({})) as { error?: string };
+            if (!response.ok) throw new Error(result.error || "Google sign-in worked, but your previous guest requests could not be moved safely. Contact Prospec before continuing on this device.");
+          }
           window.sessionStorage.removeItem("prospec-google-guest-token");
           window.sessionStorage.removeItem("prospec-google-guest-uid");
           if (active) await finishGoogleConnection(credential.user, accountChanged);
