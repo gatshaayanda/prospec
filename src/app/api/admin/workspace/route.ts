@@ -85,7 +85,7 @@ export async function PUT(request: NextRequest) {
         const startTime = typeof startAt === "string" && startAt ? Date.parse(startAt) : null;
         const endTime = typeof endAt === "string" && endAt ? Date.parse(endAt) : null;
         if ((startAt && (typeof startAt !== "string" || !Number.isFinite(startTime))) || (endAt && (typeof endAt !== "string" || !Number.isFinite(endTime))) || (startTime !== null && endTime !== null && endTime <= startTime)) return NextResponse.json({ error: "A Special has an invalid start or expiry date." }, { status: 400 });
-        specials.push({ id: item.id, serviceId: item.serviceId, division: item.division, regularPrice: regular, specialPrice: special, ...(startTime !== null ? { startAt } : {}), ...(endTime !== null ? { endAt } : {}), status: item.status, createdAt: typeof item.createdAt === "string" ? item.createdAt.slice(0, 40) : new Date().toISOString(), updatedAt: new Date().toISOString() });
+        specials.push({ id: item.id, serviceId: item.serviceId, division: item.division, regularPrice: regular, specialPrice: special, ...(startTime !== null ? { startAt } : {}), ...(endTime !== null ? { endAt } : {}), status: item.status, createdAt: typeof item.createdAt === "string" ? item.createdAt.slice(0, 40) : new Date().toISOString(), updatedAt: typeof item.updatedAt === "string" ? item.updatedAt.slice(0, 40) : new Date().toISOString() });
       }
       const savedStorefront = {
         services,
