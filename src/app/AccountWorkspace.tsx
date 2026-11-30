@@ -146,7 +146,22 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           window.sessionStorage.removeItem("prospec-google-guest-uid");
           if (active) await finishGoogleConnection(credential.user, false);
         } else if (auth.currentUser?.providerData.some(item => item.providerId === "google.com") && active) {
-          setGoogleConnected(true);
+          const guestIdToken = window.sessionStorage.getItem("prospec-google-guest-token");
+          if (guestIdToken) {
+            const googleIdToken = await auth.currentUser.getIdToken();
+            const response = await fetch("/api/customer/migrate-guest", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ guestIdToken, googleIdToken }),
+            });
+            const result = await response.json().catch(() => ({})) as { error?: string };
+            if (!response.ok) throw new Error(result.error || "Your previous customer requests are still being recovered. Keep this device session and try again shortly.");
+            window.sessionStorage.removeItem("prospec-google-guest-token");
+            window.sessionStorage.removeItem("prospec-google-guest-uid");
+            await finishGoogleConnection(auth.currentUser, false);
+          } else {
+            setGoogleConnected(true);
+          }
         }
       } catch (error) {
         if (active) setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your original customer session has been kept; check your connection and try again.");
