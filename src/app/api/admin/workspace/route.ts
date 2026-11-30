@@ -53,20 +53,43 @@ export async function PUT(request: NextRequest) {
       if (growth && typeof body.division !== "string") return NextResponse.json({ error: "Select a working division before publishing." }, { status: 400 });
       const value = body.storefront as Record<string, unknown>;
       const services = Array.isArray(value.services) ? value.services.slice(0, 200) : [];
-      const existingSnapshot = growth ? await adminDb.collection("prospecPublic").doc("storefront").get() : null;
-      const existingData = existingSnapshot?.data() || {};
+      const existingSnapshot = await adminDb.collection("prospecPublic").doc("storefront").get();
+      const existingData = existingSnapshot.data() || {};
       const existingServices = Array.isArray(existingData.services) ? existingData.services as Record<string, unknown>[] : [];
       const division = typeof body.division === "string" ? body.division : "";
       const allowedDivisions = ["Prospec AG", "Prospec Supplies", "Prospec NFC", "Prospec AG Printing"];
       if (growth && !allowedDivisions.includes(division)) return NextResponse.json({ error: "That division is not available to Growth Desk." }, { status: 403 });
       if (growth) {
+        const existingSpecials = Array.isArray(existingData.specials) ? existingData.specials as Record<string, unknown>[] : [];
+        const submittedServiceIds = new Set(services.filter(item => item && typeof item === "object" && typeof item.id === "string").map(item => String(item.id)));
+        if (existingSpecials.some(item => typeof item.serviceId === "string" && !submittedServiceIds.has(item.serviceId))) return NextResponse.json({ error: "An offering with an owner-managed Special cannot be removed by Growth Desk. Ask the owner to archive its Special first." }, { status: 403 });
         const existingOutsideDivision = existingServices.filter(item => item.industry !== division);
         const submittedOutsideDivision = services.filter(item => item.industry !== division);
         if (JSON.stringify(existingOutsideDivision) !== JSON.stringify(submittedOutsideDivision)) return NextResponse.json({ error: "Growth Desk can only change catalogue items in the selected division." }, { status: 403 });
         if (services.some(item => !item || typeof item !== "object" || typeof item.id !== "string" || typeof item.industry !== "string")) return NextResponse.json({ error: "Invalid catalogue item." }, { status: 400 });
       }
+      const rawSpecials = growth ? (Array.isArray(existingData.specials) ? existingData.specials : []) : (Array.isArray(value.specials) ? value.specials : []);
+      if (!growth && rawSpecials.length > 200) return NextResponse.json({ error: "Too many Specials. Keep the active promotion register to 200 records or fewer." }, { status: 400 });
+      const allowedSpecialStatuses = ["Draft", "Scheduled", "Published", "Paused", "Archived"];
+      const validServices = new Map(services.filter(item => item && typeof item === "object" && typeof item.id === "string").map(item => [String(item.id), item]));
+      const specials: Record<string, unknown>[] = [];
+      for (const candidate of rawSpecials) {
+        if (!candidate || typeof candidate !== "object") return NextResponse.json({ error: "Invalid Special record." }, { status: 400 });
+        const item = candidate as Record<string, unknown>;
+        const service = typeof item.serviceId === "string" ? validServices.get(item.serviceId) : undefined;
+        const regular = item.regularPrice;
+        const special = item.specialPrice;
+        const startAt = item.startAt;
+        const endAt = item.endAt;
+        if (typeof item.id !== "string" || !/^[a-z0-9-]{3,100}$/i.test(item.id) || !service || typeof service.industry !== "string" || item.division !== service.industry || typeof regular !== "number" || !Number.isFinite(regular) || regular <= 0 || typeof special !== "number" || !Number.isFinite(special) || special <= 0 || special >= regular || !allowedSpecialStatuses.includes(String(item.status))) return NextResponse.json({ error: "A Special has an invalid offering, division, price or status." }, { status: 400 });
+        const startTime = typeof startAt === "string" && startAt ? Date.parse(startAt) : null;
+        const endTime = typeof endAt === "string" && endAt ? Date.parse(endAt) : null;
+        if ((startAt && (typeof startAt !== "string" || !Number.isFinite(startTime))) || (endAt && (typeof endAt !== "string" || !Number.isFinite(endTime))) || (startTime !== null && endTime !== null && endTime <= startTime)) return NextResponse.json({ error: "A Special has an invalid start or expiry date." }, { status: 400 });
+        specials.push({ id: item.id, serviceId: item.serviceId, division: item.division, regularPrice: regular, specialPrice: special, ...(startTime !== null ? { startAt } : {}), ...(endTime !== null ? { endAt } : {}), status: item.status, createdAt: typeof item.createdAt === "string" ? item.createdAt.slice(0, 40) : new Date().toISOString(), updatedAt: new Date().toISOString() });
+      }
       const savedStorefront = {
         services,
+        specials,
         availability: growth ? (existingData.availability === "limited" || existingData.availability === "unavailable" ? existingData.availability : "available") : ["available", "limited", "unavailable"].includes(String(value.availability)) ? value.availability : "available",
         announcement: typeof value.announcement === "string" ? value.announcement.slice(0, 2000) : "",
         announcementActive: value.announcementActive === true,
