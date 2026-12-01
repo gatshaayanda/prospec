@@ -26,6 +26,7 @@ Previous customer Account disclosure work: `b50bbcdb22780e92df28328415b3a9c5a0fc
 
 - GitHub `main` has received the implementation commits.
 - The connected Vercel account currently returns no Vercel project linked to `gatshaayanda/prospec`; the team project listing also returned no matching Prospec project.
+- GitHub reports a Vercel status check as pending for the current `main` head. The Vercel deployment lookup still cannot resolve a project/deployment for this repository, so no successful build or production deployment is claimed.
 - Therefore no production deployment or deployed-screen verification is claimed from this checkpoint. Reconnect/link the intended existing Vercel project before using the live site as the acceptance surface. Do not create a replacement project or alter deployment settings as part of this code change.
 
 ### Verification status
