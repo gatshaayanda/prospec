@@ -629,7 +629,17 @@ export default function Home() {
   const [pendingConfirm, setPendingConfirm] = useState<{ kind: "delete-service" | "delete-special" | "reset-preview" | "overwrite-business"; serviceId?: string; serviceName?: string; specialId?: string; specialName?: string } | null>(null);
   const [ownerNotes, setOwnerNotes] = useState("");
   const [notesReady, setNotesReady] = useState(false);
-  useEffect(() => { const timer = window.setInterval(() => setSpecialClock(Date.now()), 30000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => {
+    const now = Date.now();
+    const boundaries = (data.specials || [])
+      .flatMap(special => [special.startAt, special.endAt])
+      .map(value => value ? Date.parse(value) : Number.NaN)
+      .filter(value => Number.isFinite(value) && value > now);
+    const nextBoundary = boundaries.length ? Math.min(...boundaries) : Number.POSITIVE_INFINITY;
+    const delay = Number.isFinite(nextBoundary) ? Math.min(30000, Math.max(100, nextBoundary - now + 25)) : 30000;
+    const timer = window.setTimeout(() => setSpecialClock(Date.now()), delay);
+    return () => window.clearTimeout(timer);
+  }, [data.specials, specialClock]);
   const [brandColors, setBrandColors] = useState<string[]>(["#00B9C7", "#20272D"]);
   const themeColor = brandColors[0] || "#00B9C7";
   const secondaryColor = brandColors[1] || "#20272D";
