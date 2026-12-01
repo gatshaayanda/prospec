@@ -27,7 +27,7 @@ export type ReceiptOrder = {
   brief: string;
   status: string;
   createdAt: string;
-  paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)";
+  paymentStatus?: "Unpaid" | "Partially paid" | "Paid" | "Partially paid (preview)" | "Paid (preview)";
   paidAmount?: number;
   paidAt?: string;
 };
