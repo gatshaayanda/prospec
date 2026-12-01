@@ -1581,7 +1581,7 @@ export default function Home() {
     const now = new Date().toISOString();
     const paidAmount = Math.min(order.price, alreadyPaid + payment);
     const paymentStatus = paidAmount >= order.price ? (ownerCloudReady ? "Paid" as const : "Paid (preview)" as const) : (ownerCloudReady ? "Partially paid" as const : "Partially paid (preview)" as const);
-    const receiptNo = "PG-" + now.slice(0, 10).replaceAll("-", "") + "-" + id.slice(-5).toUpperCase() + "-" + String((order.paymentRecords || []).length + 1).padStart(2, "0");
+    const receiptNo = (ownerCloudReady ? "MANUAL-" : "PREVIEW-") + now.slice(0, 10).replaceAll("-", "") + "-" + id.slice(-5).toUpperCase() + "-" + String((order.paymentRecords || []).length + 1).padStart(2, "0");
     const paymentRecord: PaymentRecord = { id: "PAY-" + now.replace(/[^0-9]/g, "").slice(0, 17) + "-" + id.slice(-4), amount: payment, recordedAt: now, receiptNo };
     if (commitData(current => ({
       ...current,
