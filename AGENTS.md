@@ -38,6 +38,11 @@ The sole public owner entry is the icon-only 💼 footer control. One access-wor
 - Do not add Firebase Storage rules. Keep UploadThing for approved uploads. The product owner has an existing database; connect to that project, not a newly invented one.
 - No Firebase Storage rules. Keep UploadThing for approved uploads; do not copy credentials.
 - Do not claim payment gateway, payment capture, email delivery or push notifications unless implemented and tested.
+- Finance records: owner-entered payment updates are persisted to the matching prospecEnquiries record through the protected /api/admin/workspace endpoint when the owner workspace is connected. New paymentRecords entries retain amount, timestamp and receipt reference; paidAmount remains the cumulative compatibility field. Treat these as owner acknowledgements, never bank-verified settlement.
+- Preserve requestedPrice as the immutable original request-value snapshot when a quote updates the current price. For legacy enquiries without requestedPrice, retain the existing stored amount and do not invent a historical value.
+- Quote and payment history changes must remain on the same enquiry record so the owner workspace, customer Account and receipt continue to reference one enquiry. Validate payment history fields server-side; do not accept arbitrary client-supplied finance fields.
+- Expense records and receipt attachments remain browser-local in AdminMoneyInsights. Do not describe them as shared, synced, consolidated or included in a profit calculation. A shared expense workflow requires a separate authenticated server-side design and migration plan.
+
 
 ## PWA / offline lock
 - Preserve beforeinstallprompt early capture, retained native event, click-triggered browser prompt, dismissible bottom-fixed install-card placement (bottom edge; right-aligned on desktop), iOS Safari Share → Add to Home Screen guidance, embedded-browser handoff, service-worker registration/update lifecycle and offline shell. The customer may collapse the branded install card without dismissing it; explicit dismissal is in-memory for the current page only.
