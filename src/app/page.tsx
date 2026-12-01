@@ -7,7 +7,7 @@ import ServiceGuide from "@/app/ServiceGuide";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
 import { useOfflineMediaSource } from "@/app/useOfflineMediaSource";
-import AccountWorkspace, { type AccountMessage, type WorkspaceOrder } from "@/app/AccountWorkspace";
+import AccountWorkspace, { SpecialCountdown, type AccountMessage, type WorkspaceOrder } from "@/app/AccountWorkspace";
 import RacingWarmup from "@/app/games/racing-warmup";
 import ReceiptDocument from "@/app/ReceiptDocument";
 import AdminMoneyInsights from "@/app/AdminMoneyInsights";
@@ -1746,7 +1746,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
             </div>
             <div className="sd-service-info">
               {service.industry&&<div className="sd-service-meta"><span>{service.industry}</span></div>}
-              <div className="sd-service-title"><h3 title={service.name}>{service.name}</h3>{(() => { const special = currentSpecialFor(service.id); return special ? <strong className="prospec-special-prices"><del>{catalogueMoney(special.regularPrice)}</del><b>{catalogueMoney(special.specialPrice)}</b></strong> : <strong>{service.custom||service.price<=0?"Quote on request":catalogueMoney(service.price)}</strong>; })()}</div>{(() => { const special = currentSpecialFor(service.id); return special ? <div className="prospec-special-badge"><b>SPECIAL</b><span>Save {catalogueMoney(special.regularPrice-special.specialPrice)} · {Math.round((special.regularPrice-special.specialPrice)/special.regularPrice*100)}% off</span>{(special.startAt||special.endAt)&&<small>{special.startAt?"From "+new Date(special.startAt).toLocaleDateString():""}{special.startAt&&special.endAt?" · ":""}{special.endAt?"Until "+new Date(special.endAt).toLocaleDateString():""}</small>}</div> : null; })()}
+              <div className="sd-service-title"><h3 title={service.name}>{service.name}</h3>{(() => { const special = currentSpecialFor(service.id); return special ? <strong className="prospec-special-prices"><del>{catalogueMoney(special.regularPrice)}</del><b>{catalogueMoney(special.specialPrice)}</b></strong> : <strong>{service.custom||service.price<=0?"Quote on request":catalogueMoney(service.price)}</strong>; })()}</div>{(() => { const special = currentSpecialFor(service.id); return special ? <div className="prospec-special-badge"><b>SPECIAL</b><span>Save {catalogueMoney(special.regularPrice-special.specialPrice)} · {Math.round((special.regularPrice-special.specialPrice)/special.regularPrice*100)}% off</span>{(special.startAt||special.endAt)&&<small>{special.startAt?"From "+new Date(special.startAt).toLocaleDateString("en-BW",{timeZone:"Africa/Gaborone",day:"numeric",month:"short",year:"numeric"}):""}{special.startAt&&special.endAt?" · ":""}{special.endAt?<>Until {new Date(special.endAt).toLocaleDateString("en-BW",{timeZone:"Africa/Gaborone",day:"numeric",month:"short",year:"numeric"})} · <SpecialCountdown endAt={special.endAt}/></>:""}</small>}</div> : null; })()}
               <p>{service.description}</p>
               <button className="sd-order-button" onClick={()=>beginOrder(service)}>Request this item <span aria-hidden="true">↗</span></button>
             </div>
@@ -1835,10 +1835,10 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
     <div className="sd-finance-metrics sd-finance-primary-metrics">
       <article><small>Payments received</small><strong>{money(paidTotal)}</strong><span>Manually recorded by owner</span></article>
       <article><small>Completed work value</small><strong>{money(completedValue)}</strong><span>Value of completed requests</span></article>
-      <article><small>Active pipeline</small><strong>{money(projectedValue)}</strong><span>Accepted and in-progress work</span></article>
+      <article><small>Accepted work pipeline</small><strong>{money(projectedValue)}</strong><span>Accepted and in-progress requests only</span></article>
     </div>
     <div className="sd-finance-secondary-metrics">
-      <article><span>Requested value <small>Excluding declined requests</small></span><strong>{money(requestedValue)}</strong></article>
+      <article><span>Requested value <small>All requests except declined, including new, reviewing and completed</small></span><strong>{money(requestedValue)}</strong></article>
       <article><span>Completed · unpaid <small>Remaining value on completed work</small></span><strong>{money(completedUnpaid)}</strong></article>
     </div>
     <p className="sd-admin-help">Only manually recorded payments count as received; no payment gateway is connected. Completed-unpaid and active pipeline are work values, not cash in the bank.</p>
