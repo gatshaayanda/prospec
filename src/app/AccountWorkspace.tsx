@@ -52,6 +52,32 @@ type Props = {
 
 const prettyDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return value; } };
 
+export function SpecialCountdown({ endAt }: { endAt: string }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const expiry = Date.parse(endAt);
+  if (now === null || !Number.isFinite(expiry)) return null;
+  const remaining = expiry - now;
+  if (remaining <= 0) return <span className="prospec-special-countdown is-ended">Offer ended</span>;
+  const totalSeconds = Math.ceil(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const label = days > 0
+    ? `${days}d ${hours}h ${minutes}m`
+    : hours > 0
+      ? `${hours}h ${minutes}m ${seconds}s`
+      : minutes > 0
+        ? `${minutes}m ${seconds}s`
+        : `${seconds}s`;
+  return <span className="prospec-special-countdown">Ends in {label}</span>;
+}
+
 export default function AccountWorkspace({ businessName, currency, customerUid, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, onRetryOrder, customerName, setCustomerName, email, whatsapp, setWhatsapp, setEmail, online, syncStatus, announcement, announcementActive, specials, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [uploadingOrder, setUploadingOrder] = useState<string | null>(null);
@@ -256,7 +282,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           {specials.map(special => <article key={special.id}>
             <div><strong>{special.serviceName}</strong><small>{special.division}</small></div>
             <div className="sd-account-special-pricing"><del>{money(special.regularPrice)}</del><strong>{money(special.specialPrice)}</strong><small>Save {money(Math.max(0, special.regularPrice - special.specialPrice))}</small></div>
-            {special.endAt && <p>Offer ends {new Date(special.endAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</p>}
+            {special.endAt && <p>Until {new Date(special.endAt).toLocaleDateString("en-BW", { timeZone: "Africa/Gaborone", day: "numeric", month: "short", year: "numeric" })} · <SpecialCountdown endAt={special.endAt} /></p>}
           </article>)}
           <button type="button" className="sd-account-secondary-action" onClick={onBrowse}>Browse specials in Store →</button>
           <p className="sd-account-special-note">Special prices apply to new requests while the offer is active. Your existing requests keep the price captured when you submitted them.</p>
