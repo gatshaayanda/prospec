@@ -135,6 +135,21 @@ export async function PUT(request: NextRequest) {
       const patch = body.patch as Record<string, unknown>;
       const allowed = ["status", "statusUpdatedAt", "completedAt", "price", "requestedPrice", "quotedPrice", "quoteRequired", "messages", "paymentStatus", "paidAmount", "paidAt", "receiptNo", "paymentRecords"];
       const safe = Object.fromEntries(Object.entries(patch).filter(([key]) => allowed.includes(key)));
+      for (const key of ["price", "quotedPrice", "paidAmount"] as const) {
+        const value = safe[key];
+        if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || (key === "quotedPrice" && value === 0))) {
+          return NextResponse.json({ error: "The request, quote or payment amount is invalid." }, { status: 400 });
+        }
+      }
+      if (safe.status !== undefined && !["New request", "Reviewing", "Accepted", "In progress", "Completed", "Declined"].includes(String(safe.status))) {
+        return NextResponse.json({ error: "That request status is not supported." }, { status: 400 });
+      }
+      if (safe.quoteRequired !== undefined && typeof safe.quoteRequired !== "boolean") {
+        return NextResponse.json({ error: "The quote state is invalid." }, { status: 400 });
+      }
+      if (safe.paymentStatus !== undefined && !["Unpaid", "Partially paid", "Paid", "Partially paid (preview)", "Paid (preview)"].includes(String(safe.paymentStatus))) {
+        return NextResponse.json({ error: "The payment status is invalid." }, { status: 400 });
+      }
       if (safe.requestedPrice !== undefined && (typeof safe.requestedPrice !== "number" || !Number.isFinite(safe.requestedPrice) || safe.requestedPrice < 0)) {
         return NextResponse.json({ error: "The original requested amount must be a valid non-negative number." }, { status: 400 });
       }
@@ -153,7 +168,11 @@ export async function PUT(request: NextRequest) {
             && typeof payment.recordedAt === "string" && Number.isFinite(Date.parse(payment.recordedAt))
             && typeof payment.receiptNo === "string" && /^[a-z0-9-]{5,100}$/i.test(payment.receiptNo);
         });
-        if (!validPayments) return NextResponse.json({ error: "A payment history entry is invalid. Check its amount, date and receipt reference." }, { status: 400 });
+        const paymentIds = (safe.paymentRecords as Record<string, unknown>[]).map(payment => String(payment.id));
+        const historyTotal = (safe.paymentRecords as Record<string, unknown>[]).reduce((sum, payment) => sum + Number(payment.amount), 0);
+        if (!validPayments || new Set(paymentIds).size !== paymentIds.length || (typeof safe.paidAmount === "number" && historyTotal > safe.paidAmount + 0.01)) {
+          return NextResponse.json({ error: "Payment history contains an invalid or duplicated entry, or exceeds the recorded payment total." }, { status: 400 });
+        }
       }
       await adminDb.collection("prospecEnquiries").doc(body.id).update({ ...safe, updatedAt: new Date().toISOString() });
       return NextResponse.json({ ok: true });
