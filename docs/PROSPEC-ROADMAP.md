@@ -148,3 +148,13 @@ Remaining work:
 ## Protected systems
 
 Do not alter the approved PWA install lifecycle, service-worker/cache behaviour, customer identity and Google linking, Firestore UID-scoped reads/offline queue/retry, owner-session authorization, UploadThing owner uploader, shared Store persistence/readback, chatbot behaviour, reward-code claims, historical request/receipt snapshots or existing CRUD without an explicit product-owner instruction and a scoped regression plan.
+
+
+## Performance and finance follow-through — 1 December 2026
+
+- The global layout already mounts `@vercel/analytics/next` and `@vercel/speed-insights/next`. Do not install duplicate providers. The owner Performance area now separates Vercel aggregate pageviews/visitors from browser-local journey events.
+- The owner-side Vercel traffic panel calls the Vercel Web Analytics visits/count API through an owner-session-protected server route. It requires server-only `VERCEL_API_TOKEN`, `VERCEL_PROJECT_ID` and (for team-scoped projects) `VERCEL_TEAM_ID`. The report remains explicitly unconfigured until these values are supplied and verified; no visitor totals are fabricated. Speed Insights collection remains mounted and is viewed in the Vercel project dashboard, not mixed into traffic counts.
+- The top connection label now says “Offline access ready” when the service-worker shell is cached, and its disclosure states whether the browser is currently online or offline. This is a copy clarification only; PWA capture, install prompt, service worker and cache behavior are unchanged.
+- Finance now includes a compact, read-only latest-20 request ledger showing original requested value, issued quote, owner-recorded cumulative payments, quoted balance and payment-history availability. It uses the existing selected-division enquiry records; no second ledger or new write path is introduced.
+- Shared expenses, receipt migration, bank reconciliation and a dedicated transaction ledger remain outstanding. Do not migrate browser-local expense data automatically; design export/backup, owner-authenticated persistence and UploadThing receipt references before changing that boundary.
+- Acceptance still requires deployed browser checks of online/offline disclosure, 7/30-day provider totals against Vercel Analytics, selected-division request ledger, and finance records. Build and deployed QA are not implied by this source change.
