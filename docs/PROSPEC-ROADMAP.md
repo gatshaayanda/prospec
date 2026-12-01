@@ -8,13 +8,17 @@ This is the working delivery and acceptance record for the Store, Customer Accou
 
 ## Current checkpoint
 
-Latest implementation commit: `0e0827c456a90b48cb08d1ac93f99067e1a11342`
+Latest implementation commit: `2a4f0dc1e2780c715a49efbedb2160a75a7c5906`
 
 Changes in this checkpoint:
 - Customer Account now renders a live, one-second promotion countdown beside the Botswana-local expiry date.
 - Public Store promotion badges show the same countdown and an unambiguous Botswana-local date.
 - Promotion eligibility refresh is scheduled at the next actual start/expiry boundary (with a 30-second maximum refresh interval as a fallback), so an expired special stops controlling the displayed/selected price at the boundary rather than waiting for the next fixed polling tick.
 - Finance labels distinguish accepted/in-progress work from all non-declined requested value.
+- New enquiries capture an original requested-price snapshot. Sending a custom quote preserves that original request value instead of overwriting it.
+- Finance now separates quoted value and quoted balance due from requested value, accepted pipeline and payments received.
+- Owner-recorded payment entries retain amount, timestamp and receipt reference on the enquiry record; the cumulative paid amount remains backward-compatible. The protected workspace API validates the new payment history fields.
+- The owner request view displays individual payment history and distinguishes shared owner-recorded payment status from local preview status. This is still manual acknowledgement, not bank verification.
 
 Previous customer Account disclosure work: `b50bbcdb22780e92df28328415b3a9c5a0fcfa10`.
 
