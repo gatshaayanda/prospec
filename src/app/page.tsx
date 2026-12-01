@@ -18,7 +18,7 @@ import { getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
 type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
 type Special = { id: string; serviceId: string; division: string; regularPrice: number; specialPrice: number; startAt?: string; endAt?: string; status: "Draft" | "Scheduled" | "Published" | "Paused" | "Archived"; createdAt: string; updatedAt: string };
 type PaymentRecord = { id: string; amount: number; recordedAt: string; receiptNo: string };
-type PreviewOrder = { id: string; syncState?: "pending" | "synced" | "failed"; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; regularPrice?: number; specialPrice?: number; specialId?: string; specialSavings?: number; specialPercent?: number; custom?: boolean; industry?: string }[]; quoteRequired?: boolean; price: number; requestedPrice?: number; paymentRecords?: PaymentRecord[]; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (preview)" | "Paid (preview)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
+type PreviewOrder = { id: string; syncState?: "pending" | "synced" | "failed"; customerId?: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number; regularPrice?: number; specialPrice?: number; specialId?: string; specialSavings?: number; specialPercent?: number; custom?: boolean; industry?: string }[]; quoteRequired?: boolean; price: number; requestedPrice?: number; paymentRecords?: PaymentRecord[]; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid" | "Paid" | "Partially paid (preview)" | "Paid (preview)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
 type PreviewEvent = { id: string; kind: "visit" | "service" | "account" | "request" | "completed" | "payment" | "reward" | "owner-action" | "shift-start" | "shift-end" | "session-expired"; label: string; at: string; test?: boolean };
 type DiscountClaim = { id: string; email: string; code: string; amount: number; lapTime: number; createdAt: string; status: "Available" | "Redeemed" };
 type JourneyEvent = { id: string; event: string; screen: string; at: string; sessionId: string; serviceId?: string; serviceName?: string; orderId?: string; source: "page" | "guide" };
@@ -1580,7 +1580,7 @@ export default function Home() {
     if (payment > outstanding) { setNotice("The payment cannot exceed the remaining balance of " + money(outstanding) + "."); return; }
     const now = new Date().toISOString();
     const paidAmount = Math.min(order.price, alreadyPaid + payment);
-    const paymentStatus = paidAmount >= order.price ? "Paid (preview)" as const : "Partially paid (preview)" as const;
+    const paymentStatus = paidAmount >= order.price ? (ownerCloudReady ? "Paid" as const : "Paid (preview)" as const) : (ownerCloudReady ? "Partially paid" as const : "Partially paid (preview)" as const);
     const receiptNo = "PG-" + now.slice(0, 10).replaceAll("-", "") + "-" + id.slice(-5).toUpperCase() + "-" + String((order.paymentRecords || []).length + 1).padStart(2, "0");
     const paymentRecord: PaymentRecord = { id: "PAY-" + now.replace(/[^0-9]/g, "").slice(0, 17) + "-" + id.slice(-4), amount: payment, recordedAt: now, receiptNo };
     if (commitData(current => ({
@@ -1852,7 +1852,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
       <article><small>Accepted work pipeline</small><strong>{money(projectedValue)}</strong><span>Accepted and in-progress requests only</span></article>
     </div>
     <div className="sd-finance-secondary-metrics">
-      <article><span>Requested value <small>All requests except declined, including new, reviewing and completed</small></span><strong>{money(requestedValue)}</strong></article>
+      <article><span>Requested value <small>All except declined · original requested amount when captured</small></span><strong>{money(requestedValue)}</strong></article>
       <article><span>Completed · unpaid <small>Remaining value on completed work</small></span><strong>{money(completedUnpaid)}</strong></article>
       <article><span>Quoted value <small>Owner-issued quotes, excluding declined requests</small></span><strong>{money(quotedValue)}</strong></article>
       <article><span>Quoted balance due <small>Quoted totals less owner-recorded payments</small></span><strong>{money(quotedBalanceDue)}</strong></article>
