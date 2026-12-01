@@ -8393,3 +8393,7 @@ h1 em,
 .prospec-special-countdown.is-ended{color:#9b3434}
 .sd-account-special-list article>p .prospec-special-countdown{color:#79500c}
 .prospec-special-badge .prospec-special-countdown{color:inherit}
+
+.serviceDemo .sd-payment-history{display:grid;gap:5px;margin:8px 0;padding:9px 10px;border:1px solid #dfe5ec;border-radius:9px;background:#f8fafc}
+.serviceDemo .sd-payment-history>strong{font-size:.7rem;color:#344054}
+.serviceDemo .sd-payment-history p{margin:0;font-size:.68rem;color:#596579;font-variant-numeric:tabular-nums}
