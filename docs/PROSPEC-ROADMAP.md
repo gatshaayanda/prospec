@@ -8,7 +8,7 @@ This is the working delivery and acceptance record for the Store, Customer Accou
 
 ## Current checkpoint
 
-Latest implementation commit: `358e6ba0f0f6e1c3071322e6d758b6992f1f5d21`
+Latest implementation commit: `1f8c96302793f4dee47c8c1e295515192b0166f9`
 
 Changes in this checkpoint:
 - Customer Account now renders a live, one-second promotion countdown beside the Botswana-local expiry date.
