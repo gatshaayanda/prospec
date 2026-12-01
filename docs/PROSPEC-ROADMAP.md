@@ -102,27 +102,33 @@ Next improvement after deployed QA:
 
 ## Workstream 4 — Finance and business records
 
-**Status: source reviewed; record-level reconciliation pending.**
+**Status: source-level finance improvements pushed; deployed and record-level acceptance pending.**
 
-Current source definitions:
-- Payments received = amounts manually recorded against requests. No payment gateway/cash settlement integration is implied.
-- Completed work value = total request value for Completed requests.
-- Accepted work pipeline = total request value for Accepted and In progress requests only.
-- Requested value = total request value for every request except Declined, including New, Reviewing, Accepted, In progress and Completed.
-- Completed · unpaid = remaining request value on Completed requests after manually recorded payments.
-- Expenses and receipt attachments are currently stored in this browser only. They are not shared owner records and are not included in the shared financial totals. No OCR or cloud sync is performed.
+Current source definitions and implementation:
+- Payments received = owner-entered amounts on enquiry records. When the owner workspace is connected, payment updates are written through the protected /api/admin/workspace endpoint to Firestore. They are acknowledgements entered by the owner, not bank-feed verification or proof of settlement.
+- New payment entries now retain an individual amount, timestamp and receipt reference in paymentRecords; the cumulative paidAmount remains for backward compatibility with existing receipts and calculations. Earlier records with only a cumulative total are explicitly identified as legacy history without individual entries.
+- Completed work value = total current request/quote value for Completed requests.
+- Accepted work pipeline = total current request value for Accepted and In progress requests only.
+- Requested value = original request amount for every request except Declined, using the new requestedPrice snapshot when present. Newly submitted requests capture this amount; when an owner sends a quote, the original requested amount is preserved rather than overwritten. Older records without this snapshot fall back to their current stored price and cannot be historically reconstructed from this change.
+- Quoted value = owner-issued quotedPrice totals for non-declined requests.
+- Quoted balance due = quoted value less owner-recorded payments, floored at zero for each request.
+- Completed · unpaid = remaining current request value on Completed requests after recorded payments.
+- Expenses and receipt attachments remain browser-local. They are not shared owner records and are not included in shared financial totals. No OCR or cloud sync is performed.
 
 Interpretation guardrails:
-- Requested value may be non-zero while Accepted work pipeline is zero if all requests are still New/Reviewing or already Completed.
+- Requested value may be non-zero while Accepted work pipeline is zero if all requests are New/Reviewing or already Completed.
 - Requested value is not cash received, booked revenue, accepted work or profit.
+- Quote value and quote balance are separate workflow measures; do not add them to requested value or payments received.
 - Completed work value is not the same as payments received.
 - Local expenses must not be subtracted from shared request values or described as consolidated profit/loss.
-- Do not claim payment gateway integration, automated reconciliation, bank balances, tax statements or cloud-synced expenses.
+- Do not claim payment gateway integration, automated bank reconciliation, bank balances, tax statements or cloud-synced expenses.
 
-Next improvement after deployed QA:
-- Reconcile the displayed totals against the underlying request records and statuses.
-- Make the selected division / all-divisions scope obvious and consistent across every total.
-- Consider a shared expense register only as a separately approved, authenticated, multi-owner workflow with server-side persistence and a migration plan. Do not silently move or discard existing local expense records.
+Remaining work:
+- Reconcile displayed totals against real Firestore records on the deployed app, including legacy requests, partial payments, full payments, quotes, completed and declined work.
+- Verify that owner payment updates survive reload and appear on the same customer enquiry/receipt without duplicate entries.
+- Make selected division / all-divisions scope consistent across every total.
+- A shared expense register remains a separate, approved authenticated workflow with server-side persistence, receipt-upload design and a migration plan. Do not silently move or discard existing local expense records.
+- Consider a dedicated payment ledger collection / transaction-based idempotency if multiple concurrent owner devices need to record payments safely; the current payment history is stored on the enquiry record and relies on the existing owner update flow.
 
 ## Delivery order
 
