@@ -43,7 +43,7 @@ check(!pwaRegister.includes("const installInvitationEligible = true;") && !pwaRe
 check(pwaRegister.includes("onClick={dismissInstall}") && pwaRegister.includes("setInstallCardDismissed(true)") && !pwaRegister.includes("localStorage") && !pwaRegister.includes("sessionStorage"), "install-card dismissal must be cancellable for the current page only, without persistent storage");
 check(!pwaRegister.includes("function isAndroidChrome()") && !pwaRegister.includes("ANDROID · CHROME"), "Chrome must not be shown a fake manual install guide when the browser has not supplied an install prompt");
 // Install invitation dismissal is intentionally session-only; no versioned persistent key is required.
-check(page.includes('"Offline ready"') && !page.includes('"App shell saved"'), "customer-facing offline status must avoid technical app-shell wording");
+check(page.includes('"Offline ready"') && page.includes("The Store is saved on this device for reopening without internet.") && !page.includes("Store shell is cached") && !page.includes('"App shell saved"'), "customer-facing offline status must use plain language rather than technical app-shell wording");
 check(pwaRegister.includes('installState === "embedded"') && pwaRegister.includes("function openBrowser()"), "embedded-browser handoff must remain intact");
 check(pwaRegister.includes('register("/sw.js", { updateViaCache: "none" })') && pwaRegister.includes("SKIP_WAITING") && pwaRegister.includes('className="pwaUpdate"'), "service-worker update lifecycle must remain intact");
 
