@@ -253,3 +253,10 @@ The Plug's Storefront Studio provides the useful workflow reference: featured co
 - Enquiry submission snapshots each selected item's division, regular price, effective special price, Special ID and savings into `serviceItems`. Customer Account and owner Briefcase display that snapshot. Later promotion edits or deletion must not rewrite historical enquiries.
 - Do not introduce payment capture, discount claims, redemption, reward codes or changes to the existing Customer Rewards flow as part of Specials.
 - Growth Desk cannot delete an offering that still has an owner-managed Special; the owner must remove/archive the Special first. Preserve existing enquiry records and their snapshots.
+
+## Performance reporting and finance ledger — 1 December 2026
+- The root layout already mounts Vercel Web Analytics and Speed Insights. Keep one provider instance; do not add duplicate scripts or confuse local journey events with provider traffic.
+- The owner-only /api/admin/analytics endpoint reads Vercel Web Analytics aggregate visits using server-only VERCEL_API_TOKEN, VERCEL_PROJECT_ID and optional VERCEL_TEAM_ID. Never expose the token in a public environment variable or client response. If configuration is absent or rejected, show an explicit unavailable/configuration state; never fabricate traffic.
+- Vercel Speed Insights collection is mounted separately. Its Core Web Vitals are inspected in the Vercel project dashboard and must not be presented as Web Analytics visitor/pageview counts.
+- The top “Offline access ready” indicator means the Store shell is cached for this device. Its disclosure separately states whether the browser is currently online or offline. Do not change the PWA lifecycle, install prompt, cache strategy or sync semantics to clarify this copy.
+- Finance's request ledger is a read-only view of the selected division's existing enquiry records. It must not introduce duplicate write paths or imply bank verification. Expenses remain browser-local until an explicit, loss-safe migration and authenticated cloud persistence workflow is approved and tested.
