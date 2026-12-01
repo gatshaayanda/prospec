@@ -271,7 +271,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     </nav>
 
     {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-prospec" aria-label="Updates and current specials">
-      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What's happening</h2></div></div>
+      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What&apos;s happening</h2></div></div>
       {announcementActive && announcement.trim() && <details className="sd-account-collapsible sd-account-business-update">
         <summary><span className="sd-account-update-summary"><strong>Business updates</strong><small>{announcement.trim().slice(0, 96)}{announcement.trim().length > 96 ? "…" : ""}</small></span><b>1 update</b></summary>
         <div><span className="sd-kicker">{businessName.toUpperCase()}</span><h3>Business update</h3><p>{announcement.trim()}</p></div>
