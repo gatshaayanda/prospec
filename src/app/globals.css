@@ -8397,3 +8397,37 @@ h1 em,
 .serviceDemo .sd-payment-history{display:grid;gap:5px;margin:8px 0;padding:9px 10px;border:1px solid #dfe5ec;border-radius:9px;background:#f8fafc}
 .serviceDemo .sd-payment-history>strong{font-size:.7rem;color:#344054}
 .serviceDemo .sd-payment-history p{margin:0;font-size:.68rem;color:#596579;font-variant-numeric:tabular-nums}
+
+
+/* Owner Performance: provider traffic and traceable finance ledger. */
+.serviceDemo .sd-vercel-analytics{display:grid;gap:12px;padding:14px;border:1px solid #dfe5ec;border-radius:13px;background:#fff;color:#172033}
+.serviceDemo .sd-vercel-analytics-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.serviceDemo .sd-vercel-analytics-head h3{margin:3px 0 0;font-size:1rem}
+.serviceDemo .sd-vercel-periods{display:flex;gap:5px;flex-wrap:wrap}
+.serviceDemo .sd-vercel-periods button{min-height:34px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#344054;font-size:.72rem;font-weight:800}
+.serviceDemo .sd-vercel-periods button[aria-pressed=true]{border-color:#087b82;background:#e7f7f7;color:#075b61}
+.serviceDemo .sd-vercel-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.serviceDemo .sd-vercel-metrics article{display:grid;gap:4px;padding:12px;border:1px solid #e3e8ef;border-radius:9px;background:#f8fafc}
+.serviceDemo .sd-vercel-metrics span{color:#526075;font-size:.72rem;font-weight:750}
+.serviceDemo .sd-vercel-metrics strong{color:#172033;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.serviceDemo .sd-vercel-state{margin:0;color:#596579;font-size:.76rem;line-height:1.5}
+.serviceDemo .sd-vercel-state.is-error{color:#9f2d26}
+.serviceDemo .sd-vercel-footer{margin:0;color:#667085;font-size:.68rem;line-height:1.45}
+.serviceDemo .sd-finance-ledger{padding:12px 14px;border:1px solid #dfe5ec;border-radius:12px;background:#fff;color:#172033}
+.serviceDemo .sd-finance-ledger>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.serviceDemo .sd-finance-ledger>summary::-webkit-details-marker{display:none}
+.serviceDemo .sd-finance-ledger>summary>span{display:grid;gap:3px}
+.serviceDemo .sd-finance-ledger>summary strong{font-size:.84rem}
+.serviceDemo .sd-finance-ledger>summary small{color:#667085;font-size:.68rem}
+.serviceDemo .sd-finance-ledger>summary>b{color:#087b82;font-size:.72rem}
+.serviceDemo .sd-finance-ledger-list{display:grid;gap:8px;margin:12px 0}
+.serviceDemo .sd-finance-ledger-list>article{display:grid;gap:8px;padding:11px;border:1px solid #e5eaf0;border-radius:9px;background:#fbfcfd}
+.serviceDemo .sd-finance-ledger-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.serviceDemo .sd-finance-ledger-top>div{display:grid;gap:3px;min-width:0}
+.serviceDemo .sd-finance-ledger-top strong{font-size:.8rem;overflow-wrap:anywhere}
+.serviceDemo .sd-finance-ledger-top small,.serviceDemo .sd-finance-ledger-history{color:#667085;font-size:.67rem;line-height:1.4}
+.serviceDemo .sd-finance-ledger-top>span{padding:4px 7px;border-radius:6px;background:#edf2f6;color:#46556b;font-size:.65rem;font-weight:800;white-space:nowrap}
+.serviceDemo .sd-finance-ledger-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.serviceDemo .sd-finance-ledger-values>span{display:grid;gap:3px;color:#667085;font-size:.63rem}
+.serviceDemo .sd-finance-ledger-values strong{color:#172033;font-size:.75rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:760px){.serviceDemo .sd-vercel-analytics-head{align-items:flex-start;flex-direction:column}.serviceDemo .sd-finance-ledger-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
