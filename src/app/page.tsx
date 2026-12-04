@@ -6,6 +6,7 @@ import { prospecCatalogue, prospecDivisions } from "@/lib/prospec-catalogue";
 import ServiceGuide from "@/app/ServiceGuide";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
+import StorefrontMedia, { type StorefrontMediaItem } from "@/app/StorefrontMedia";
 import { useOfflineMediaSource } from "@/app/useOfflineMediaSource";
 import AccountWorkspace, { SpecialCountdown, type AccountMessage, type WorkspaceOrder } from "@/app/AccountWorkspace";
 import RacingWarmup from "@/app/games/racing-warmup";
@@ -25,13 +26,13 @@ type DiscountClaim = { id: string; email: string; code: string; amount: number; 
 type JourneyEvent = { id: string; event: string; screen: string; at: string; sessionId: string; serviceId?: string; serviceName?: string; orderId?: string; source: "page" | "guide" };
 type StorefrontBrand = { heading: string; tagline: string; divisions: string; descriptor: string };
 const defaultStorefrontBrand: StorefrontBrand = { heading: "PROSPEC GROUP / PITBULLS OF BRANDING", tagline: "We keep our noses in other people's business.", divisions: "PROSPEC AG · SUPPLIES · NFC · AG PRINTING", descriptor: "MARKETING · SOURCING · DIGITAL IDENTITY · PRINT" };
-type PreviewData = { storefrontBrand?: StorefrontBrand; services: Service[]; specials?: Special[]; orders: PreviewOrder[]; journeyEvents?: JourneyEvent[]; availability?: "available" | "limited" | "unavailable"; announcement: string; announcementActive?: boolean; announcementImage?: string; views: number; events?: PreviewEvent[]; discountAmount?: number; rewardTitle?: string; rewardDescription?: string; rewardImage?: string; rewardActive?: boolean; discountClaims?: DiscountClaim[]; receiptProfile?: { legalName: string; registration: string; address: string; phone: string; footer: string } };
+type PreviewData = { storefrontBrand?: StorefrontBrand; storefrontMedia?: StorefrontMediaItem[]; services: Service[]; specials?: Special[]; orders: PreviewOrder[]; journeyEvents?: JourneyEvent[]; availability?: "available" | "limited" | "unavailable"; announcement: string; announcementActive?: boolean; announcementImage?: string; views: number; events?: PreviewEvent[]; discountAmount?: number; rewardTitle?: string; rewardDescription?: string; rewardImage?: string; rewardActive?: boolean; discountClaims?: DiscountClaim[]; receiptProfile?: { legalName: string; registration: string; address: string; phone: string; footer: string } };
 type SharedExample = { id: string; businessName: string; currency: string; brandColors: string[]; data: Partial<PreviewData> };
 const STORAGE_KEY = "prospec:service-preview:v1";
 const SETUP_DRAFT_KEY = "prospec:business-setup-draft:v1";
 const CUSTOMER_SELECTION_KEY = "prospec:customer-selected-services:v1";
 
-const emptyData: PreviewData = { storefrontBrand: defaultStorefrontBrand, services: [], specials: [], orders: [], availability: "available", announcement: "", announcementActive: false, announcementImage: "", views: 0, events: [], discountAmount: 0, rewardTitle: "", rewardDescription: "", rewardImage: "", rewardActive: false, discountClaims: [], receiptProfile: { legalName: "Prospec Group", registration: "", address: "", phone: "", footer: "Thank you for your business." } };
+const emptyData: PreviewData = { storefrontBrand: defaultStorefrontBrand, storefrontMedia: [], services: [], specials: [], orders: [], availability: "available", announcement: "", announcementActive: false, announcementImage: "", views: 0, events: [], discountAmount: 0, rewardTitle: "", rewardDescription: "", rewardImage: "", rewardActive: false, discountClaims: [], receiptProfile: { legalName: "Prospec Group", registration: "", address: "", phone: "", footer: "Thank you for your business." } };
 const CURRENCY_KEY = "prospec:business-currency:v1";
 let sharedExampleCache: { token: string; value: SharedExample | null } | null = null;
 function readSharedExampleFromUrl(): SharedExample | null {
@@ -377,6 +378,7 @@ export default function Home() {
         setData(current => ({
           ...current,
           storefrontBrand: storefront.storefrontBrand && typeof storefront.storefrontBrand === "object" ? { ...defaultStorefrontBrand, ...storefront.storefrontBrand } : current.storefrontBrand || defaultStorefrontBrand,
+          storefrontMedia: Array.isArray(storefront.storefrontMedia) ? storefront.storefrontMedia as StorefrontMediaItem[] : current.storefrontMedia || [],
           services: Array.isArray(storefront.services) ? storefront.services as Service[] : current.services,
           specials: Array.isArray(storefront.specials) ? storefront.specials as Special[] : current.specials || [],
           availability: storefront.availability === "limited" || storefront.availability === "unavailable" ? storefront.availability : "available",
@@ -408,6 +410,7 @@ export default function Home() {
     if (!ownerCloudReady || (!adminUnlocked && !growthUnlocked) || (view !== "admin" && view !== "growth")) return;
     const storefront = {
       storefrontBrand: data.storefrontBrand || defaultStorefrontBrand,
+      storefrontMedia: data.storefrontMedia || [],
       services: data.services,
       ...(adminUnlocked ? { specials: data.specials || [] } : {}),
       availability: data.availability || "available",
@@ -446,6 +449,7 @@ export default function Home() {
           announcementActive: savedStorefront.announcementActive,
           announcementImage: savedStorefront.announcementImage,
           storefrontBrand: savedStorefront.storefrontBrand || defaultStorefrontBrand,
+          storefrontMedia: savedStorefront.storefrontMedia || [],
           rewardActive: savedStorefront.rewardActive,
           rewardTitle: savedStorefront.rewardTitle,
           rewardDescription: savedStorefront.rewardDescription,
@@ -478,7 +482,7 @@ export default function Home() {
         });
     }, 350);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [ownerCloudReady, adminUnlocked, growthUnlocked, view, selectedDivision, data.storefrontBrand, data.services, data.availability, data.announcement, data.announcementActive, data.announcementImage, data.rewardActive, data.rewardTitle, data.rewardDescription, data.rewardImage, data.discountAmount, data.receiptProfile, data.specials, adminUnlocked]);
+  }, [ownerCloudReady, adminUnlocked, growthUnlocked, view, selectedDivision, data.storefrontBrand, data.storefrontMedia, data.services, data.availability, data.announcement, data.announcementActive, data.announcementImage, data.rewardActive, data.rewardTitle, data.rewardDescription, data.rewardImage, data.discountAmount, data.receiptProfile, data.specials, adminUnlocked]);
 
   // Owner authentication is an HttpOnly server session, not a Firebase client
   // owner identity. Refresh through the protected API so customer requests from
@@ -841,6 +845,7 @@ export default function Home() {
         setData(current => ({
           ...current,
           storefrontBrand: remote.storefrontBrand && typeof remote.storefrontBrand === "object" ? { ...defaultStorefrontBrand, ...remote.storefrontBrand } : current.storefrontBrand || defaultStorefrontBrand,
+          storefrontMedia: Array.isArray(remote.storefrontMedia) ? remote.storefrontMedia as StorefrontMediaItem[] : current.storefrontMedia || [],
           services: Array.isArray(remote.services) ? remote.services as Service[] : current.services,
           specials: Array.isArray(remote.specials) ? remote.specials as Special[] : current.specials || [],
           availability: remote.availability === "limited" || remote.availability === "unavailable" ? remote.availability : "available",
@@ -1736,7 +1741,8 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
           <div className="prospec-catalogue-copy">
             <span className="prospec-eyebrow">THE PROSPEC STORE · BOTSWANA</span>
           </div>
-          <aside className="prospec-store-signature" aria-label="Prospec Group divisions">
+          <StorefrontMedia items={data.storefrontMedia || []} />
+           <aside className="prospec-store-signature" aria-label="Prospec Group divisions">
             <span>{(data.storefrontBrand || defaultStorefrontBrand).heading}</span>
             <strong>{(data.storefrontBrand || defaultStorefrontBrand).tagline}</strong>
             <div>{(data.storefrontBrand || defaultStorefrontBrand).divisions.split("·").map((division, index) => <span key={index}>{division.trim()}</span>)}</div>
@@ -1835,7 +1841,8 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
     
   </div>
   <div className="sd-business-identity-preview" style={{borderColor:themeColor}}><span className="sd-kicker">LIVE BUSINESS IDENTITY</span><strong>{businessName.trim() || "Prospec Group"}</strong><small>Store · Account · Briefcase</small><button type="button" className="sd-small-button" onClick={openBusinessSetup}>Edit business setup ↗</button></div>
-  {adminUnlocked && <div className="prospec-brand-editor" aria-label="Storefront brand copy editor"><div><span className="sd-kicker">PUBLIC STORE / BRAND SIGNATURE</span><strong>Edit the words customers see</strong><small>Seeded with the current Prospec wording. Changes publish to the shared Store.</small></div><label>Brand heading<input value={(data.storefrontBrand || defaultStorefrontBrand).heading} maxLength={80} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),heading:event.target.value}}),"Storefront heading updated.")} /></label><label>Tagline<input value={(data.storefrontBrand || defaultStorefrontBrand).tagline} maxLength={120} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),tagline:event.target.value}}),"Storefront tagline updated.")} /></label><label>Division labels<input value={(data.storefrontBrand || defaultStorefrontBrand).divisions} maxLength={180} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),divisions:event.target.value}}),"Storefront division labels updated.")} /><small>Separate labels with ·. Internal division IDs and catalogue ownership stay unchanged.</small></label><label>Descriptor<input value={(data.storefrontBrand || defaultStorefrontBrand).descriptor} maxLength={120} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),descriptor:event.target.value}}),"Storefront descriptor updated.")} /></label></div>}
+  {adminUnlocked && <StorefrontMedia items={data.storefrontMedia || []} editable onChange={items=>commitData(current=>({...current,storefrontMedia:items}),"Storefront presentation updated.")} />}
+   {adminUnlocked && <div className="prospec-brand-editor" aria-label="Storefront brand copy editor"><div><span className="sd-kicker">PUBLIC STORE / BRAND SIGNATURE</span><strong>Edit the words customers see</strong><small>Seeded with the current Prospec wording. Changes publish to the shared Store.</small></div><label>Brand heading<input value={(data.storefrontBrand || defaultStorefrontBrand).heading} maxLength={80} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),heading:event.target.value}}),"Storefront heading updated.")} /></label><label>Tagline<input value={(data.storefrontBrand || defaultStorefrontBrand).tagline} maxLength={120} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),tagline:event.target.value}}),"Storefront tagline updated.")} /></label><label>Division labels<input value={(data.storefrontBrand || defaultStorefrontBrand).divisions} maxLength={180} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),divisions:event.target.value}}),"Storefront division labels updated.")} /><small>Separate labels with ·. Internal division IDs and catalogue ownership stay unchanged.</small></label><label>Descriptor<input value={(data.storefrontBrand || defaultStorefrontBrand).descriptor} maxLength={120} onChange={event=>commitData(current=>({...current,storefrontBrand:{...(current.storefrontBrand || defaultStorefrontBrand),descriptor:event.target.value}}),"Storefront descriptor updated.")} /></label></div>}
 <div className="sd-business-share"><div><span className="sd-kicker">SHARE YOUR BUSINESS EXAMPLE</span><p>Share this exact Store, Account and Briefcase setup. Visitors get their own browser-local copy; your customer records and owner notes are never included.</p></div><button type="button" className="sd-button sd-outline" onClick={shareBusinessExample}>Generate share link ↗</button>{shareLink && <label>Share link<input readOnly value={shareLink} onFocus={event=>event.currentTarget.select()} aria-label="Business example share link" /></label>}</div>
 </section>
 <div className="sd-theme-control sd-palette-control" data-admin-tab="store" aria-label="Business brand colours"><div><strong>Brand palette · {brandColors.length} of 3 colours</strong><small>One to three brand colours shared by Store, Account, Briefcase and receipts.</small></div><div className="sd-admin-palette-swatches">{brandColorOptions.map(option => <button key={option.color} type="button" className={brandColors.includes(option.color) ? "is-selected" : ""} style={{ "--swatch": option.color } as React.CSSProperties} aria-label={option.label} aria-pressed={brandColors.includes(option.color)} onClick={() => toggleBrandColor(option.color)}>{brandColors.includes(option.color) ? "✓" : "+"}</button>)}<label title="Choose a custom brand colour"><input type="color" value={customBrandColor} onChange={event=>setCustomBrandColor(event.target.value)} aria-label="Custom brand colour"/><button type="button" onClick={addCustomBrandColor}>Add</button></label></div></div></div><div className="sd-stats sd-pulse-metrics" id="admin-today" data-admin-tab="today">
