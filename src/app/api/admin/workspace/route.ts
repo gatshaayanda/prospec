@@ -100,7 +100,15 @@ export async function PUT(request: NextRequest) {
           if (currentStart <= otherEnd && otherStart <= currentEnd) return NextResponse.json({ error: "Only one published or scheduled Special can cover an offering at a time. Pause, archive or change the dates of the overlapping promotion." }, { status: 400 });
         }
       }
+      const rawBrand = !growth && value.storefrontBrand && typeof value.storefrontBrand === "object" ? value.storefrontBrand as Record<string, unknown> : existingData.storefrontBrand as Record<string, unknown> | undefined;
+      const storefrontBrand = {
+        heading: typeof rawBrand?.heading === "string" ? rawBrand.heading.slice(0, 80) : "PROSPEC GROUP / PITBULLS OF BRANDING",
+        tagline: typeof rawBrand?.tagline === "string" ? rawBrand.tagline.slice(0, 120) : "We keep our noses in other people's business.",
+        divisions: typeof rawBrand?.divisions === "string" ? rawBrand.divisions.slice(0, 180) : "PROSPEC AG · SUPPLIES · NFC · AG PRINTING",
+        descriptor: typeof rawBrand?.descriptor === "string" ? rawBrand.descriptor.slice(0, 120) : "MARKETING · SOURCING · DIGITAL IDENTITY · PRINT",
+      };
       const savedStorefront = {
+        storefrontBrand,
         services,
         specials,
         availability: growth ? (existingData.availability === "limited" || existingData.availability === "unavailable" ? existingData.availability : "available") : ["available", "limited", "unavailable"].includes(String(value.availability)) ? value.availability : "available",
