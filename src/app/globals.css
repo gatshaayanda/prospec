@@ -8460,3 +8460,32 @@ h1 em,
 .prospec-brand-editor label{display:grid;gap:6px;font-size:13px;font-weight:700;min-width:0}
 .prospec-brand-editor input{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--sd-line,#ccc);border-radius:10px;background:var(--sd-surface,#fff);color:inherit;font:inherit;font-weight:500}
 @media(max-width:620px){.prospec-brand-editor{grid-template-columns:1fr;padding:13px}.prospec-brand-editor>div{grid-column:auto}}
+
+
+/* Store brand editor: prevent compact admin form rules from compressing copy. */
+.serviceDemo .sd-admin .prospec-brand-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0;overflow:visible;background:#fff;color:#202923}
+.serviceDemo .sd-admin .prospec-brand-editor>div{display:grid;grid-column:1/-1;gap:6px;min-width:0}
+.serviceDemo .sd-admin .prospec-brand-editor>div strong{font-size:1rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.serviceDemo .sd-admin .prospec-brand-editor>div small,.serviceDemo .sd-admin .prospec-brand-editor label small{font-size:.78rem;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.serviceDemo .sd-admin .prospec-brand-editor label{display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:7px;min-width:0;font-size:.84rem;line-height:1.4;white-space:normal}
+.serviceDemo .sd-admin .prospec-brand-editor input{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;padding:10px 12px;font-size:16px;line-height:1.4;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+.prospec-store-media-editor,.prospec-store-media{width:100%;min-width:0;margin:14px 0 18px}
+.prospec-store-media-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1px solid #dfe5dd;border-radius:14px 14px 0 0;background:#fff;color:#202923}
+.prospec-store-media-head>div{display:grid;gap:5px;min-width:0}
+.prospec-store-media-head strong{font-size:1rem}
+.prospec-store-media-head small{font-size:.8rem;line-height:1.45;color:#59645c}
+.prospec-media-add{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border-radius:9px;background:#202923;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;overflow:hidden}
+.prospec-media-add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.prospec-media-add:has(input:disabled){opacity:.5;cursor:not-allowed}
+.prospec-media-empty{padding:16px;border:1px solid #dfe5dd;border-top:0;border-radius:0 0 14px 14px;color:#59645c;font-size:.84rem}
+.prospec-media-stage{display:grid;place-items:center;min-height:170px;max-height:460px;overflow:hidden;background:#101820;border:1px solid #dfe5dd}
+.prospec-media-stage img,.prospec-media-stage video{display:block;width:100%;max-height:460px;object-fit:contain}
+.prospec-media-controls{display:flex;align-items:center;justify-content:center;gap:18px;padding:9px;background:#f4f6f3;border:1px solid #dfe5dd;border-top:0;color:#202923;font-size:.82rem}
+.prospec-media-controls button,.prospec-media-item-tools button{min-height:36px;padding:7px 11px;border:1px solid #cbd3ca;border-radius:8px;background:#fff;color:#202923;font:inherit;font-weight:650}
+.prospec-media-item-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border:1px solid #dfe5dd;border-top:0;border-radius:0 0 12px 12px;background:#fff;color:#202923}
+.prospec-media-item-tools label{display:grid;gap:6px;font-size:.8rem;font-weight:700}
+.prospec-media-item-tools input{width:100%;min-height:42px;padding:8px 10px;border:1px solid #aab4a9;border-radius:8px;background:#fff;color:#202923;font:inherit}
+.prospec-media-item-tools>div{display:flex;flex-wrap:wrap;gap:7px}
+.prospec-media-message{padding:8px 12px;margin:0;border:1px solid #dfe5dd;border-top:0;background:#fff;color:#34443a;font-size:.78rem;line-height:1.45}
+@media(max-width:640px){.serviceDemo .sd-admin .prospec-brand-editor{grid-template-columns:minmax(0,1fr);padding:13px}.serviceDemo .sd-admin .prospec-brand-editor>div{grid-column:auto}.prospec-store-media-head{align-items:stretch;flex-direction:column}.prospec-media-add{width:100%}}
+@media(prefers-reduced-motion:reduce){.prospec-store-media *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
