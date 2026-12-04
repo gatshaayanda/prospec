@@ -107,8 +107,11 @@ export async function PUT(request: NextRequest) {
         divisions: typeof rawBrand?.divisions === "string" ? rawBrand.divisions.slice(0, 180) : "PROSPEC AG · SUPPLIES · NFC · AG PRINTING",
         descriptor: typeof rawBrand?.descriptor === "string" ? rawBrand.descriptor.slice(0, 120) : "MARKETING · SOURCING · DIGITAL IDENTITY · PRINT",
       };
+      const rawMedia = !growth && Array.isArray(value.storefrontMedia) ? value.storefrontMedia.slice(0, 6) : Array.isArray(existingData.storefrontMedia) ? existingData.storefrontMedia : [];
+      const storefrontMedia = rawMedia.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && typeof (item as Record<string, unknown>).url === "string" && /^https:\/\//.test(String((item as Record<string, unknown>).url))).map((item, index) => ({ id: typeof item.id === "string" ? item.id.slice(0, 80) : "store-media-" + index, url: String(item.url).slice(0, 2000), type: item.type === "video" ? "video" : "image", alt: typeof item.alt === "string" ? item.alt.slice(0, 100) : "" }));
       const savedStorefront = {
         storefrontBrand,
+        storefrontMedia,
         services,
         specials,
         availability: growth ? (existingData.availability === "limited" || existingData.availability === "unavailable" ? existingData.availability : "available") : ["available", "limited", "unavailable"].includes(String(value.availability)) ? value.availability : "available",
