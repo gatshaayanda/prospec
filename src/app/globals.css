@@ -8623,7 +8623,7 @@ h1 em,
   content:"";
   position:absolute;
   inset:0;
-  background:linear-gradient(90deg,rgba(7,18,21,.84),rgba(7,18,21,.54) 56%,rgba(7,18,21,.2)),linear-gradient(0deg,rgba(7,18,21,.3),transparent 65%);
+  background:linear-gradient(90deg,rgba(7,18,21,.52) 0%,rgba(7,18,21,.24) 42%,rgba(7,18,21,0) 78%),linear-gradient(0deg,rgba(7,18,21,.16),transparent 48%);
 }
 .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage img,
 .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage video,
