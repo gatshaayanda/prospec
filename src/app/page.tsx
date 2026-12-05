@@ -1742,7 +1742,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
             <span className="prospec-eyebrow">THE PROSPEC STORE · BOTSWANA</span>
           </div>
           <StorefrontMedia items={data.storefrontMedia || []} />
-           <aside className="prospec-store-signature" aria-label="Prospec Group divisions">
+          <aside className="prospec-store-signature" aria-label="Prospec Group divisions">
             <span>{(data.storefrontBrand || defaultStorefrontBrand).heading}</span>
             <strong>{(data.storefrontBrand || defaultStorefrontBrand).tagline}</strong>
             <div>{(data.storefrontBrand || defaultStorefrontBrand).divisions.split("·").map((division, index) => <span key={index}>{division.trim()}</span>)}</div>
