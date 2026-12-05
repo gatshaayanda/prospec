@@ -11,15 +11,16 @@ type Props = { items: StorefrontMediaItem[]; editable?: boolean; onChange?: (ite
 export default function StorefrontMedia({ items, editable = false, onChange }: Props) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (items.length < 2 || paused) return;
+    if (items.length < 2 || paused || focused) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (media.matches) return;
     const timer = window.setInterval(() => setIndex(value => (value + 1) % items.length), 6500);
     return () => window.clearInterval(timer);
-  }, [items.length, paused]);
+  }, [items.length, paused, focused]);
 
   useEffect(() => {
     if (index >= items.length) setIndex(Math.max(0, items.length - 1));
@@ -41,10 +42,10 @@ export default function StorefrontMedia({ items, editable = false, onChange }: P
   });
   const current = items[index];
   if (!editable && !current) return null;
-  return <section className={editable ? "prospec-store-media-editor" : "prospec-store-media"} aria-label={editable ? "Store presentation media editor" : "Store presentation"} aria-roledescription="carousel" onFocusCapture={() => setPaused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
+  return <section className={editable ? "prospec-store-media-editor" : "prospec-store-media"} aria-label={editable ? "Store presentation media editor" : "Store presentation"} aria-roledescription="carousel" onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
     {editable && <div className="prospec-store-media-head"><div><span className="sd-kicker">PUBLIC STORE / PRESENTATION</span><strong>Storefront media</strong><small>Add up to 6 images, animated GIFs or videos. Customers can move through them manually.</small></div><label className="prospec-media-add">＋ Add image, GIF or video<input type="file" accept="image/*,video/*" disabled={isUploading || items.length >= 6} onChange={async event => { const file = event.target.files?.[0]; if (!file) return; const video = file.type.startsWith("video/"); const image = file.type.startsWith("image/"); const limit = video ? 16 : 4; if ((!video && !image) || file.size > limit * 1024 * 1024) { setMessage("Choose an image/GIF up to 4 MB or a video up to 16 MB."); event.target.value = ""; return; } setMessage("Uploading…"); try { await startUpload([file]); } catch { setMessage("Upload could not complete. Your existing presentation is unchanged."); } event.target.value = ""; }} /></label></div>}
     {editable && items.length === 0 && <p className="prospec-media-empty">No presentation media yet. The Store will keep its current text-led layout until you add media.</p>}
-    {current && <div className="prospec-media-stage">{current.type === "video" ? <video src={current.url} controls playsInline preload="metadata" /> : <img src={current.url} alt={current.alt || "Prospec Group presentation"} />}</div>}
+    {current && <div className="prospec-media-stage">{current.type === "video" ? <video src={current.url} controls playsInline preload="metadata" onPlay={() => setPaused(true)} /> : <img src={current.url} alt={current.alt || "Prospec Group presentation"} />}</div>}
     {items.length > 1 && <div className="prospec-media-controls">
       <button type="button" onClick={() => move(-1)} aria-label="Previous media">←</button>
       <span aria-label={`Slide ${index + 1} of ${items.length}`}>{String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</span>
