@@ -8580,3 +8580,149 @@ h1 em,
   .serviceDemo .prospec-storefront .prospec-catalogue-heading:has(>.prospec-store-media){min-height:300px}
   .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-media-controls{right:10px;bottom:10px}
 }
+
+
+/* Hero backdrop layout (public customer Store). */
+.servicePreview .prospec-storefront .prospec-catalogue-heading:has(>.prospec-store-media),
+.serviceDemo .prospec-storefront .prospec-catalogue-heading:has(>.prospec-store-media){
+  position:relative!important;
+  display:block!important;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:clamp(320px,42vw,460px);
+  margin:0 0 18px;
+  padding:0;
+  border:0;
+  border-radius:5px 20px 5px 20px;
+  background:#172326;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media{
+  position:absolute;
+  z-index:0;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  pointer-events:none;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-height:none;
+  border:0;
+  background:#172326;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage:after,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,rgba(7,18,21,.84),rgba(7,18,21,.54) 56%,rgba(7,18,21,.2)),linear-gradient(0deg,rgba(7,18,21,.3),transparent 65%);
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage img,
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage video,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage img,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-stage video{
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:cover;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-controls,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-controls{
+  position:absolute;
+  z-index:3;
+  right:14px;
+  bottom:12px;
+  width:max-content;
+  max-width:calc(100% - 28px);
+  padding:5px 8px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:999px;
+  background:rgba(12,24,27,.7);
+  color:#fff;
+  pointer-events:auto;
+  backdrop-filter:blur(8px);
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-controls button,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-controls button{
+  min-height:32px;
+  border-color:rgba(255,255,255,.35);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-controls span,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-media .prospec-media-controls span{color:#fff}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy{
+  position:absolute;
+  z-index:2;
+  top:18px;
+  left:22px;
+  color:#fff;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy .prospec-eyebrow,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy .prospec-eyebrow{color:#fff}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy .prospec-eyebrow:before,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy .prospec-eyebrow:before{background:#65dce0}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature{
+  position:absolute;
+  z-index:1;
+  inset:0;
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+  grid-template-rows:auto 1fr auto;
+  align-items:center;
+  gap:9px 28px;
+  min-height:0;
+  height:100%;
+  padding:58px 26px 48px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#fff;
+}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature:after,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature:after{display:none}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>span,
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>strong,
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div,
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>small,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>span,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>strong,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>small{color:#fff}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>span,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>span{grid-column:1/-1;grid-row:1;color:#a9e5e5}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>strong,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>strong{grid-column:1;grid-row:2;max-width:16ch;font-size:clamp(2.1rem,5vw,4rem);line-height:1}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:8px}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div span,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div span{background:rgba(8,24,29,.38);border-color:rgba(255,255,255,.45);color:#fff}
+.servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>small,
+.serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>small{grid-column:1/-1;grid-row:3;color:#d8eeee}
+@media(max-width:640px){
+ .servicePreview .prospec-storefront .prospec-catalogue-heading:has(>.prospec-store-media),
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading:has(>.prospec-store-media){min-height:340px}
+ .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature,
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:10px;padding:60px 17px 52px}
+ .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>span,
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>span{grid-column:1;grid-row:1}
+ .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>strong,
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>strong{grid-column:1;grid-row:2;max-width:100%;font-size:clamp(1.9rem,8vw,2.7rem)}
+ .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div,
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>div{grid-column:1;grid-row:3;justify-content:flex-start}
+ .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>small,
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-store-signature>small{grid-column:1;grid-row:4}
+ .servicePreview .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy,
+ .serviceDemo .prospec-storefront .prospec-catalogue-heading>.prospec-catalogue-copy{top:15px;left:17px}
+}
